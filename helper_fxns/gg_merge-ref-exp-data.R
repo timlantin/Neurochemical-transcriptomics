@@ -15,5 +15,8 @@ ref_data_dir <- getwd()
 data <- readRDS(file.path(exp_data_dir, "gg_easySci_data.rds"))
 allen_reference <- readRDS(file.path(ref_data_dir, "gg_allen_reference.rds"))
 
-combined_seurat <- merge(x = allen_reference, y = orig_data, add.cell.ids = c("allen", "CSQW001"), project = "CombinedData")
+allen_reference$dataset <- 'allen_reference'
+data$dataset <- 'data'
+
+combined_seurat <- merge(x = allen_reference, y = data, add.cell.ids = c("allen", "CSQW001"), project = "CombinedData")
 saveRDS(combined_seurat, file = "gg_reference_CSQW001easySci_data.rds")
