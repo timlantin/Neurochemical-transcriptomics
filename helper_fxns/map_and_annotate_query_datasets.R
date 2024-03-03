@@ -17,7 +17,6 @@ ref_data_dir <- getwd()
 # Load necessary libraries
 suppressPackageStartupMessages({
   library(Seurat)
-  library(SeuratData)
   library(ggplot2)
 })
 
