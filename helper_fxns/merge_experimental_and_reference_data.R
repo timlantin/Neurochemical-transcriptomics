@@ -17,11 +17,10 @@ ref_data_dir <- getwd()
 # Load necessary libraries
 suppressPackageStartupMessages({
   library(Seurat)
-  library(SeuratData)
   library(ggplot2)
 })
 
-umi_cutoff = 200;
+umi_cutoff = 1000;
 
 # Load the data
 exp_data <- readRDS(file.path(exp_data_dir, "genes_seurat_object_mapped.RDS"))
@@ -36,5 +35,5 @@ allen_reference$dataset <- 'allen_reference'
 data$dataset <- 'experiment_data_CSQW001'
 
 combined_seurat <- merge(x = allen_reference, y = data, add.cell.ids = c("allen", "CSQW001"), project = "CombinedData")
-saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_reference_CSQW001easySci_data_200umi_unproc.rds"))
+saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_reference_CSQW001easySci_data_1000umi_unproc.rds"))
 
