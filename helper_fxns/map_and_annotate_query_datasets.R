@@ -27,3 +27,39 @@ merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_r
 # Use the allen brain atlas reference data
 data.ref <- subset(merged_data, dataset %in% c("allen_reference"))
 
+# pre-process dataset (without integration)
+data.ref <- NormalizeData(data.ref)
+data.ref <- FindVariableFeatures(data.ref)
+data.ref <- ScaleData(data.ref)
+data.ref <- RunPCA(data.ref)
+data.ref <- FindNeighbors(data.ref, dims = 1:30)
+data.ref <- FindClusters(data.ref)
+
+data.ref <- RunUMAP(data.ref, dims = 1:30)
+DimPlot(data.ref, group.by = c("subclass", "dataset"))
+
+
+# select the easysci data for the query dataset
+data.query <- subset(merged_data, dataset %in% c("experiment_data_CSQW001"))
+data.query <- NormalizeData(data.query)
+data.anchors <- FindTransferAnchors(reference = data.ref, query = data.query, dims = 1:30,
+                                        reference.reduction = "pca")
+predictions <- TransferData(anchorset = data.anchors, refdata = data.ref$subclass, dims = 1:30)
+data.query <- AddMetaData(data.query, metadata = predictions)
+
+table(data.query$predicted.id)
+
+VlnPlot(data.query, c("Slc17a7", "Slc32a1", "Sst", "Vip", "Gfap"), group.by = "predicted.id")
+
+
+# Unimodal UMAP projections
+data.ref <- RunUMAP(data.ref, dims = 1:30, reduction = "pca", return.model = TRUE)
+data.query <- MapQuery(anchorset = data.anchors, reference = data.ref, query = data.query,
+                           refdata = list(subclass = "subclass"), reference.reduction = "pca", reduction.model = "umap")
+
+
+p1 <- DimPlot(data.ref, reduction = "umap", group.by = "subclass", label = TRUE, label.size = 3,
+              repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
+p2 <- DimPlot(data.query, reduction = "ref.umap", group.by = "predicted.subclass", label = TRUE,
+              label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Query transferred labels")
+p1 + p2
