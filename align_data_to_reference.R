@@ -1,4 +1,12 @@
 # Written CS 2023
+# edited by GG 2024
+
+###### Begin by setting appropriate paths ####################################
+work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
+setwd(work_dir)
+exp_data_dir <- work_dir
+ref_data_dir <- getwd()
+##############################################################################
 
 # Load necessary libraries
 suppressPackageStartupMessages({
@@ -10,12 +18,6 @@ suppressPackageStartupMessages({
   library(patchwork)
 })
 
-###### Begin by setting appropriate paths ####################################
-setwd("G:\\My Drive\\#Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes")
-exp_data_dir <- "G:\\My Drive\\#Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"
-ref_data_dir <- getwd()
-##############################################################################
-
 
 
 # Load the data
@@ -23,7 +25,7 @@ orig_data <- readRDS(file.path(exp_data_dir, "genes_seurat_object_mapped.RDS"))
 allen_reference <- readRDS(file.path(ref_data_dir, "allen_cortex.rds"))
 
 
-# Clean up the seurat object
+# Clean up the Seurat object
 orig_data[["percent.mt"]] <- PercentageFeatureSet(orig_data, pattern = "^mt-")
 data <- subset(orig_data, subset = nFeature_RNA > 200 & nFeature_RNA < 10000 & percent.mt < 10 & Sample_ID != "NA")
 
@@ -84,8 +86,15 @@ anchors <- FindTransferAnchors(reference = allen_reference, query = data, normal
 predictions.assay <- TransferData(anchorset = anchors, refdata = allen_reference$subclass, prediction.assay = TRUE,
                                   weight.reduction = data[["pca"]], dims = 1:30)
 
-data[["predictions"]] <- predictions.assay
-DefaultAssay(data) <- "predictions"
+# Assuming the maximum score represents the prediction
+# Find the index of the maximum value in each column (cell)
+max_index <- apply(predictions.assay@data, 2, which.max)
+
+# Map these indices to the feature names (cell type names)
+predicted_classes <- rownames(predictions.assay@data)[max_index]
+
+# Add this vector as a new column to the meta.data of your Seurat object
+data$predictions <- predicted_classes
 
 DimPlot(data, reduction = "umap", label = TRUE, group.by = "predictions")
 
