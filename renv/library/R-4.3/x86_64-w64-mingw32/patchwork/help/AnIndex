@@ -6,6 +6,7 @@ patchwork-package	patchwork-package
 align_patches	multipage_align
 align_plots	align_plots
 area	area
+free	free
 get_dim	multipage_align
 get_max_dim	multipage_align
 guide_area	guide_area

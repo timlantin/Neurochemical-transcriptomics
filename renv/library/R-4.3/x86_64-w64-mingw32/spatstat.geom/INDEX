@@ -388,6 +388,7 @@ quantile.ewcdf          Quantiles of Weighted Empirical Cumulative
                         Distribution Function
 quantile.im             Sample Quantiles of Pixel Image
 quantilefun             Quantile Function
+quantilefun.im          Quantile Function for Images
 quasirandom             Quasirandom Patterns
 rQuasi                  Generate Quasirandom Point Pattern in Given
                         Window

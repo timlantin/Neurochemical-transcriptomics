@@ -6,7 +6,7 @@ HnswL2	RcppHnsw-package
 hnsw_build	hnsw_build
 hnsw_knn	hnsw_knn
 hnsw_search	hnsw_search
+RcppHNSW	RcppHnsw-package
 Rcpp_HnswCosine-class	RcppHnsw-package
 Rcpp_HnswIp-class	RcppHnsw-package
 Rcpp_HnswL2-class	RcppHnsw-package
-_PACKAGE	RcppHnsw-package

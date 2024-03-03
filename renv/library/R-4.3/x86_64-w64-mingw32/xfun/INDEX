@@ -13,9 +13,13 @@ bump_version            Bump version numbers
 cache_rds               Cache the value of an R expression to an RDS
                         file
 crandalf_check          Submit check jobs to crandalf
+csv_options             Parse comma-separated chunk options
+decimal_dot             Evaluate an expression after forcing the
+                        decimal point to be a dot
 del_empty_dir           Delete an empty directory
 dir_create              Create a directory recursively by default
 dir_exists              Test the existence of files and directories
+divide_chunk            Divide chunk options from the code chunk body
 do_once                 Perform a task once in an R session
 download_cache          Download a file from a URL and cache it on disk
 download_file           Try various methods to download a file
@@ -75,6 +79,7 @@ read_all                Read all text files and concatenate their
 read_bin                Read all records of a binary file as a raw
                         vector by default
 read_utf8               Read / write files encoded in UTF-8
+record                  Run R code and record the results
 relative_path           Get the relative path of a path relative to a
                         directory
 rename_seq              Rename files with a sequential numeric prefix

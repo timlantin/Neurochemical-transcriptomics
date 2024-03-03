@@ -71,6 +71,7 @@ stop_incompatible_size	vctrs-conditions
 stop_incompatible_type	vctrs-conditions
 table	table
 theory-faq-coercion	theory-faq-coercion
+theory-faq-recycling	theory-faq-recycling
 tib_cast	df_ptype2
 tib_ptype2	df_ptype2
 unspecified	unspecified
@@ -81,7 +82,7 @@ vctrs-data-frame	vctrs-data-frame
 vec-rep	vec-rep
 vec-set	vec-set
 vector-checks	vector-checks
-vector_recycling_rules	vector_recycling_rules
+vector_recycling_rules	theory-faq-recycling
 vec_any_missing	missing
 vec_arith	vec_arith
 vec_arith.Date	new_date

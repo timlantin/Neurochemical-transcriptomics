@@ -5,6 +5,9 @@ availableConnections    Number of Available and Free Connections
 availableCores          Get Number of Available Cores on The Current
                         Machine
 availableWorkers        Get Set of Available Workers
+checkNumberOfLocalWorkers
+                        Create a PSOCK Cluster of R Workers for
+                        Parallel Processing
 cloneNode               Clone one or more nodes
 freePort                Find a TCP port that can be opened
 isConnectionValid       Checks if a Connection is Valid
@@ -20,8 +23,6 @@ killNode                Terminate one or more cluster nodes using
                         process signaling
 makeClusterMPI          Create a Message Passing Interface (MPI)
                         Cluster of R Workers for Parallel Processing
-makeClusterPSOCK        Create a PSOCK Cluster of R Workers for
-                        Parallel Processing
 parallelly.options      Options Used by the 'parallelly' Package
 supportsMulticore       Check If Forked Processing ("multicore") is
                         Supported

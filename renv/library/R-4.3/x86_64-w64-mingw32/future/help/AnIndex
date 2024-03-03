@@ -78,6 +78,8 @@ makeClusterMPI	re-exports
 makeClusterPSOCK	re-exports
 makeNodePSOCK	re-exports
 mandelbrot	mandelbrot
+mandelbrot.matrix	mandelbrot
+mandelbrot.numeric	mandelbrot
 mandelbrot_tiles	mandelbrot
 multicore	multicore
 MulticoreFuture	MulticoreFuture-class

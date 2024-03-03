@@ -1,17 +1,9 @@
 Package: mgcv
-Version: 1.8-42
+Version: 1.9-1
 Author: Simon Wood <simon.wood@r-project.org>
 Maintainer: Simon Wood <simon.wood@r-project.org>
-Title: Mixed GAM Computation Vehicle with Automatic Smoothness
-        Estimation
-Description: Generalized additive (mixed) models, some of their extensions and 
-             other generalized ridge regression with multiple smoothing 
-             parameter estimation by (Restricted) Marginal Likelihood, 
-             Generalized Cross Validation and similar, or using iterated 
-             nested Laplace approximation for fully Bayesian inference. See 
-             Wood (2017) <doi:10.1201/9781315370279> for an overview. 
-             Includes a gam() function, a wide variety of smoothers, 'JAGS' 
-             support and distributions beyond the exponential family. 
+Title: Mixed GAM Computation Vehicle with Automatic Smoothness Estimation
+Description: Generalized additive (mixed) models, some of their extensions and  other generalized ridge regression with multiple smoothing  parameter estimation by (Restricted) Marginal Likelihood,  Generalized Cross Validation and similar, or using iterated  nested Laplace approximation for fully Bayesian inference. See  Wood (2017) <doi:10.1201/9781315370279> for an overview.  Includes a gam() function, a wide variety of smoothers, 'JAGS'  support and distributions beyond the exponential family.
 Priority: recommended
 Depends: R (>= 3.6.0), nlme (>= 3.1-64)
 Imports: methods, stats, graphics, Matrix, splines, utils
@@ -20,8 +12,16 @@ LazyLoad: yes
 ByteCompile: yes
 License: GPL (>= 2)
 NeedsCompilation: yes
-Packaged: 2023-02-25 13:11:36 UTC; sw283
-Repository: CRAN
-Date/Publication: 2023-03-02 12:20:05 UTC
-Built: R 4.3.1; x86_64-w64-mingw32; 2023-06-16 07:55:26 UTC; windows
+Packaged: 2023-12-20 10:39:06 UTC; sw283
+Repository: RSPM
+Date/Publication: 2023-12-21 00:30:02 UTC
+Encoding: UTF-8
+Built: R 4.3.0; x86_64-w64-mingw32; 2024-01-23 03:01:44 UTC; windows
 Archs: x64
+RemoteType: standard
+RemotePkgRef: mgcv
+RemoteRef: mgcv
+RemoteRepos: https://packagemanager.posit.co/cran/latest
+RemoteReposName: CRAN
+RemotePkgPlatform: x86_64-w64-mingw32
+RemoteSha: 1.9-1

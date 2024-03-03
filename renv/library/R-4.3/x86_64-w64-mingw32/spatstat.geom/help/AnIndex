@@ -659,6 +659,9 @@ owin	owin
 owin.object	owin.object
 owin2mask	owin2mask
 owin2polypath	spatstat.geom-internal
+owinInternalMask	spatstat.geom-internal
+owinInternalPoly	spatstat.geom-internal
+owinInternalRect	spatstat.geom-internal
 owinpoly2mask	spatstat.geom-internal
 owinpolycheck	spatstat.geom-internal
 packupNNdata	spatstat.geom-internal
@@ -787,6 +790,7 @@ print.summary.quad	summary.quad
 print.summary.solist	spatstat.geom-internal
 print.summary.splitppp	spatstat.geom-internal
 print.summary.splitppx	spatstat.geom-internal
+print.summary.symbolmap	spatstat.geom-internal
 print.summary.unitname	spatstat.geom-internal
 print.symbolmap	spatstat.geom-internal
 print.tess	spatstat.geom-internal
@@ -824,7 +828,7 @@ quantile.im	quantile.im
 quantilefun	quantilefun
 quantilefun.ecdf	quantilefun
 quantilefun.ewcdf	quantilefun
-quantilefun.im	quantilefun
+quantilefun.im	quantilefun.im
 quantilefun.interpolatedCDF	spatstat.geom-internal
 quasirandom	quasirandom
 raster.x	raster.x
@@ -1015,6 +1019,7 @@ summary.quad	summary.quad
 summary.solist	summary.solist
 summary.splitppp	summary.splitppp
 summary.splitppx	spatstat.geom-internal
+summary.symbolmap	spatstat.geom-internal
 summary.unitname	methods.unitname
 superimpose	superimpose
 superimpose.default	superimpose
@@ -1023,6 +1028,7 @@ superimpose.ppplist	superimpose
 superimpose.psp	superimpose
 superimpose.splitppp	superimpose
 superimposeMarks	spatstat.geom-internal
+symbol.sizes.default	spatstat.geom-internal
 symbolmap	symbolmap
 symbolmapdomain	spatstat.geom-internal
 symbolmapparnames	spatstat.geom-internal

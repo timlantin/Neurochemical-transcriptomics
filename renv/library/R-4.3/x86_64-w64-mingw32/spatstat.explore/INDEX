@@ -61,6 +61,9 @@ Smooth.ppp              Spatial smoothing of observations at irregular
 Smooth.ssf              Smooth a Spatially Sampled Function
 Smoothfun.ppp           Smooth Interpolation of Marks as a Spatial
                         Function
+SpatialMedian.ppp       Spatially Weighted Median of Values at Points
+SpatialQuantile         Spatially Weighted Median or Quantile
+SpatialQuantile.ppp     Spatially Weighted Quantile of Values at Points
 Tstat                   Third order summary statistic
 Window.quadrattest      Extract Window of Spatial Object
 [.fasp                  Extract Subset of Function Array
@@ -85,6 +88,7 @@ bits.envelope           Global Envelopes for Balanced Independent
                         Two-Stage Test
 bits.test               Balanced Independent Two-Stage Monte Carlo Test
 blur                    Apply Gaussian Blur to a Pixel Image
+boyce                   Boyce Index
 bw.CvL                  Cronie and van Lieshout's Criterion for
                         Bandwidth Selection for Kernel Density
 bw.CvL.adaptive         Select Adaptive Bandwidth for Kernel Estimation
@@ -136,6 +140,9 @@ density.splitppp        Kernel Smoothed Intensity of Split Point
                         Pattern
 densityAdaptiveKernel   Adaptive Kernel Estimate of Intensity of Point
                         Pattern
+densityAdaptiveKernel.splitppp
+                        Adaptive Kernel Estimate of Intensity for Split
+                        Point Pattern
 densityHeat             Diffusion Estimate of Point Pattern Intensity
 densityHeat.ppp         Diffusion Estimate of Point Pattern Intensity
 densityVoronoi          Intensity Estimate of Point Pattern Using

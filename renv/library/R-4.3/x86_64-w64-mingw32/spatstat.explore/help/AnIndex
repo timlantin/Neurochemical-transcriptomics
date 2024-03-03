@@ -37,6 +37,7 @@ bind.ratfv	spatstat.explore-internal
 bits.envelope	bits.envelope
 bits.test	bits.test
 blur	blur
+boyce	boyce
 bw.abram	bw.abram
 bw.abram.ppp	bw.abram.ppp
 bw.CvL	bw.CvL
@@ -101,6 +102,8 @@ density.psp	density.psp
 density.splitppp	density.splitppp
 densityAdaptiveKernel	densityAdaptiveKernel
 densityAdaptiveKernel.ppp	densityAdaptiveKernel
+densityAdaptiveKernel.ppplist	densityAdaptiveKernel.splitppp
+densityAdaptiveKernel.splitppp	densityAdaptiveKernel.splitppp
 densitycrossEngine	spatstat.explore-internal
 densityfun	densityfun
 densityfun.ppp	densityfun
@@ -128,6 +131,7 @@ domain.quadrattest	domain.quadrattest
 edge.Ripley	edge.Ripley
 edge.Trans	edge.Trans
 Emark	Emark
+ensure.listarg	spatstat.explore-internal
 envelope	envelope
 envelope.envelope	envelope.envelope
 envelope.hasenvelope	spatstat.explore-internal
@@ -480,10 +484,17 @@ spatialCDFtestCalc	spatstat.explore-internal
 spatialCovariateEvidence	spatstat.explore-internal
 spatialCovariateEvidence.exactppm	spatstat.explore-internal
 spatialCovariateEvidence.ppp	spatstat.explore-internal
+SpatialMedian	SpatialQuantile
+SpatialMedian.ppp	SpatialMedian.ppp
+SpatialQuantile	SpatialQuantile
+SpatialQuantile.ppp	SpatialQuantile.ppp
 spatstat.explore	spatstat.explore-package
 sphere.volume	spatstat.explore-internal
 ssf	ssf
 stieltjes	stieltjes
+StieltjesCalc	spatstat.explore-internal
+StieltjesCalc.fv	spatstat.explore-internal
+StieltjesCalc.stepfun	spatstat.explore-internal
 stienen	stienen
 stienenSet	stienen
 studpermu.test	studpermu.test

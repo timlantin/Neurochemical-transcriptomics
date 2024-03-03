@@ -9,7 +9,7 @@ availableConnections	availableConnections
 availableCores	availableCores
 availableWorkers	availableWorkers
 c.cluster	as.cluster
-canPortBeUsed	canPortBeUsed
+checkNumberOfLocalWorkers	makeClusterPSOCK
 cloneNode	cloneNode
 connectionId	isConnectionValid
 cpuLoad	cpuLoad
@@ -25,7 +25,6 @@ future.availableWorkers.custom	parallelly.options
 future.availableWorkers.methods	parallelly.options
 future.fork.enable	parallelly.options
 future.supportsMulticore.unstable	parallelly.options
-getOption2	getOption2
 isConnectionValid	isConnectionValid
 isForkedChild	isForkedChild
 isForkedNode	isForkedNode

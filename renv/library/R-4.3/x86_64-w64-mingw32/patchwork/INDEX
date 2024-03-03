@@ -1,4 +1,5 @@
 area                    Specify a plotting area in a layout
+free                    Free a plot from alignment
 guide_area              Add an area to hold collected guides
 inset_element           Create an inset to be added on top of the
                         previous plot
