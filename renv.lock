@@ -294,27 +294,6 @@
       ],
       "Hash": "3705cd617f5ae8d74cbab2538842611b"
     },
-    "SeuratData": {
-      "Package": "SeuratData",
-      "Version": "0.2.2.9001",
-      "Source": "GitHub",
-      "RemoteType": "github",
-      "RemoteHost": "api.github.com",
-      "RemoteRepo": "seurat-data",
-      "RemoteUsername": "satijalab",
-      "RemoteRef": "HEAD",
-      "RemoteSha": "4dc08e022f51c324bc7bf785b1b5771d2742701d",
-      "Requirements": [
-        "R",
-        "SeuratObject",
-        "cli",
-        "crayon",
-        "rappdirs",
-        "stats",
-        "utils"
-      ],
-      "Hash": "58823864a94ee08545fb114c5c629f51"
-    },
     "SeuratObject": {
       "Package": "SeuratObject",
       "Version": "5.0.1",
