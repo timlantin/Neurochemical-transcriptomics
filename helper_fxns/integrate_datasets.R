@@ -29,21 +29,25 @@ merged_data <- NormalizeData(merged_data)
 merged_data <- FindVariableFeatures(merged_data)
 merged_data <- ScaleData(merged_data)
 merged_data <- RunPCA(merged_data)
-merged_data <- FindNeighbors(merged_data, dims = 1:30)
-merged_data <- FindClusters(merged_data)
+merged_data <- FindNeighbors(merged_data, dims = 1:30, reduction = "pca")
+merged_data <- FindClusters(merged_data, resolution = 2, cluster.name = "unintegrated_clusters")
 
-merged_data <- RunUMAP(merged_data, dims = 1:30)
-DimPlot(merged_data, group.by = c("predicted.subclass", "dataset"))
+merged_data <- RunUMAP(merged_data, dims = 1:30, reduction = "pca", reduction.name = "umap.unintegrated")
+DimPlot(merged_data, reduction = "umap.unintegrated", group.by = c("dataset", "predicted.subclass"))
 
 
 merged_data <- IntegrateLayers(object = merged_data, method = CCAIntegration, orig.reduction = "pca", new.reduction = "integrated.cca",
-                        verbose = FALSE)
+                        verbose = TRUE)
 
 # re-join layers after integration
 merged_data[["RNA"]] <- JoinLayers(merged_data[["RNA"]])
 
 merged_data <- FindNeighbors(merged_data, reduction = "integrated.cca", dims = 1:30)
 merged_data <- FindClusters(merged_data, resolution = 1)
+
+DimPlot(ifnb, reduction = "umap", group.by = c("dataset", "subcluster"))
+
+
 
 
 
