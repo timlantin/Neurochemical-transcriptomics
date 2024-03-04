@@ -70,4 +70,4 @@ combined_seurat <- merge(x = data.ref, y = data.query, project = "MergedMappedAn
 if(FALSE) {
   saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_ref.rds"))
   saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))
-  saveRDS(data.query, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))}
+  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_200umi.rds"))}
