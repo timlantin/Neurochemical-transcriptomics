@@ -48,7 +48,7 @@ data.query <- AddMetaData(data.query, metadata = predictions)
 
 table(data.query$predicted.id)
 
-VlnPlot(data.query, c("Slc17a7", "Slc32a1", "Sst", "Vip", "Gfap"), group.by = "predicted.id")
+VlnPlot(data.query, c('Slc17a7','Slc17a6','Slc17a8','Slc32a1','Slc6a5','Slc18a3','Slc6a3','Slc6a4','Slc6a2'), group.by = "predicted.id")
 
 
 # Unimodal UMAP projections
@@ -63,5 +63,6 @@ p2 <- DimPlot(data.query, reduction = "ref.umap", group.by = "predicted.subclass
               label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Query transferred labels")
 p1 + p2
 
-saveRDS(data, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi.rds"))
-
+if(FALSE) {
+  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_ref.rds"))
+  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))}
