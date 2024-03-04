@@ -63,6 +63,11 @@ p2 <- DimPlot(data.query, reduction = "ref.umap", group.by = "predicted.subclass
               label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Query transferred labels")
 p1 + p2
 
+data.ref$predicted.subclass <- data.ref$subclass
+combined_seurat <- merge(x = data.ref, y = data.query, project = "MergedMappedAnnotatedData")
+
+
 if(FALSE) {
   saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_ref.rds"))
-  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))}
+  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))
+  saveRDS(data.query, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))}
