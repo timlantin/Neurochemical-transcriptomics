@@ -62,3 +62,6 @@ p1 <- DimPlot(data.ref, reduction = "umap", group.by = "subclass", label = TRUE,
 p2 <- DimPlot(data.query, reduction = "ref.umap", group.by = "predicted.subclass", label = TRUE,
               label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Query transferred labels")
 p1 + p2
+
+saveRDS(data, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi.rds"))
+
