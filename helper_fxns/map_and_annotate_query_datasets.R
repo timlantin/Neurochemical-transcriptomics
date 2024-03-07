@@ -48,7 +48,7 @@ data.query <- AddMetaData(data.query, metadata = predictions)
 
 table(data.query$predicted.id)
 
-VlnPlot(data.query, c('Slc17a7','Slc17a6','Slc17a8','Slc32a1','Slc6a5','Slc18a3','Slc6a3','Slc6a4','Slc6a2'), group.by = "predicted.id")
+VlnPlot(data.query, c('Slc17a7','Slc32a1'), group.by = "predicted.id")
 
 
 # Unimodal UMAP projections
