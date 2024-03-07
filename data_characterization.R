@@ -23,8 +23,8 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_mapped_annotated_reference_CSQW001easySci_data_500umi.rds"))
-data <- RunUMAP(data, dims = 1:30, reduction = "pca", return.model = TRUE)
+data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "integrated_reference_CSQW001easySci_data_500umi.rds"))
+#data <- RunUMAP(data, dims = 1:30, reduction = "pca", return.model = TRUE)
 
 # Violin plot to sanity check data
 VlnPlot(data, c("Sst"), group.by = "predicted.subclass")
@@ -44,7 +44,7 @@ VlnPlot(data, c("Fos"), group.by = "predicted.subclass")
 VlnPlot(data, c("Jun"), group.by = "predicted.subclass")
 
 
-FeaturePlot(data, features = c("Slc17a7"), split.by = "dataset", max.cutoff = 3, cols = c("grey",
+FeaturePlot(combined_seurat, features = c("Slc17a7"), split.by = "dataset", max.cutoff = 3, cols = c("grey",
                                                                                                     "red"), reduction = "umap")
 
 

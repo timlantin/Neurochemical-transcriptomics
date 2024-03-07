@@ -50,6 +50,10 @@ merged_data <- RunUMAP(merged_data, dims = 1:30, reduction = "integrated.cca")
 
 DimPlot(merged_data, reduction = "umap", split.by = "dataset")
 
+if(FALSE) {
+  saveRDS(merged_data, file.path("intermediate_outputs", file = "integrated_annotated_reference_CSQW001easySci_data_500umi.rds"))
+}
+
 
 
 
@@ -87,7 +91,17 @@ p1 + p2
 data.ref$predicted.subclass <- data.ref$subclass
 combined_seurat <- merge(x = data.ref, y = data.query, project = "IntegratedData")
 
-if(FALSE) {
-  saveRDS(data.ref, file.path("intermediate_outputs",file = "integrated_reference_CSQW001easySci_data_500umi.rds"))
-  }
+# Rerun PCA and UMAP on the re-merged data
+combined_seurat <- FindVariableFeatures(combined_seurat)
+combined_seurat <- RunPCA(combined_seurat)
+combined_seurat <- RunUMAP(combined_seurat, dims = 1:30)
 
+DimPlot(combined_seurat, reduction = "umap", group.by = "dataset", label = TRUE, label.size = 3,
+        repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
+
+
+if(FALSE) {
+  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_500umi_ref.rds"))
+  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_500umi_query.rds"))
+  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_500umi.rds"))
+  }
