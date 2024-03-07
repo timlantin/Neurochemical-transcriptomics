@@ -21,7 +21,7 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_200umi_unproc.rds"))
+merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_500umi_unproc.rds"))
 
 # Use the allen brain atlas reference data
 data.ref <- subset(merged_data, dataset %in% c("allen_reference"))
@@ -68,6 +68,6 @@ combined_seurat <- merge(x = data.ref, y = data.query, project = "MergedMappedAn
 
 
 if(FALSE) {
-  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_ref.rds"))
-  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))
-  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_200umi.rds"))}
+  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_500umi_ref.rds"))
+  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_500umi_query.rds"))
+  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_500umi.rds"))}
