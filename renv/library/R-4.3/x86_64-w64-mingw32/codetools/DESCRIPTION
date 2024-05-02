@@ -14,3 +14,10 @@ Repository: RSPM
 Date/Publication: 2024-03-31 20:10:06 UTC
 Encoding: UTF-8
 Built: R 4.3.0; ; 2024-04-01 04:30:02 UTC; windows
+RemoteType: standard
+RemotePkgRef: codetools
+RemoteRef: codetools
+RemoteRepos: https://packagemanager.posit.co/cran/latest
+RemoteReposName: CRAN
+RemotePkgPlatform: x86_64-w64-mingw32
+RemoteSha: 0.2-20
