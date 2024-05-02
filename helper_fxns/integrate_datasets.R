@@ -8,7 +8,7 @@ computer_name <- sys_info["nodename"]
 ###### Begin by setting appropriate paths ####################################
 work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
 if(computer_name == "BETADROID") {
-  work_dir <- "G:\\My Drive\\#Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
+  work_dir <- "G:\\My Drive\\Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
 setwd(work_dir)
 exp_data_dir <- getwd()
 ref_data_dir <- getwd()
@@ -23,7 +23,7 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_500umi_unproc.rds"))
+merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_100umi_unproc.rds"))
 
 
 merged_data <- NormalizeData(merged_data)
@@ -50,8 +50,8 @@ merged_data <- RunUMAP(merged_data, dims = 1:30, reduction = "integrated.cca")
 
 DimPlot(merged_data, reduction = "umap", split.by = "dataset")
 
-if(FALSE) {
-  saveRDS(merged_data, file.path("intermediate_outputs", file = "integrated_annotated_reference_CSQW001easySci_data_500umi.rds"))
+if(TRUE) {
+  saveRDS(merged_data, file.path("intermediate_outputs", file = "integrated_annotated_reference_CSQW001easySci_data_100umi.rds"))
 }
 
 
@@ -77,13 +77,13 @@ data.query <- AddMetaData(data.query, metadata = predictions)
 table(data.query$predicted.id)
 
 VlnPlot(data.query, c('Slc17a7','Slc32a1'), group.by = "predicted.id")
-VlnPlot(data, c("Sst"), group.by = "predicted.subclass")
+#VlnPlot(data, c("Sst"), group.by = "predicted.subclass")
 
 # Unimodal UMAP projections
 data.ref <- RunUMAP(data.ref, dims = 1:30, reduction = "pca", return.model = TRUE)
 data.query <- MapQuery(anchorset = data.anchors, reference = data.ref, query = data.query,
                        refdata = list(subclass = "subclass"), reference.reduction = "pca", reduction.model = "umap")
-
+data.query_cutoff <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
 
 p1 <- DimPlot(data.ref, reduction = "umap", group.by = "subclass", label = TRUE, label.size = 3,
               repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
@@ -94,12 +94,11 @@ p1 + p2
 data.ref$predicted.subclass <- data.ref$subclass
 combined_seurat <- merge(x = data.ref, y = data.query, project = "IntegratedData")
 
-DimPlot(combined_seurat, reduction = "umap", group.by = "dataset", label = TRUE, label.size = 3,
-        repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
+#DimPlot(combined_seurat, reduction = "umap", group.by = "dataset", label = TRUE, label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
 
 
 if(TRUE) {
-  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_500umi_ref.rds"))
-  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_500umi_query.rds"))
-  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_500umi.rds"))
+  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_100umi_ref.rds"))
+  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_100umi_query.rds"))
+  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_100umi.rds"))
   }

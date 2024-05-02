@@ -21,7 +21,7 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_500umi_unproc.rds"))
+merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_100umi_unproc.rds"))
 
 # Use the allen brain atlas reference data
 data.ref <- subset(merged_data, dataset %in% c("allen_reference"))
@@ -55,19 +55,18 @@ VlnPlot(data.query, c('Slc17a7','Slc32a1'), group.by = "predicted.id")
 data.ref <- RunUMAP(data.ref, dims = 1:30, reduction = "pca", return.model = TRUE)
 data.query <- MapQuery(anchorset = data.anchors, reference = data.ref, query = data.query,
                            refdata = list(subclass = "subclass"), reference.reduction = "pca", reduction.model = "umap")
-
+data.query_cutoff <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
 
 p1 <- DimPlot(data.ref, reduction = "umap", group.by = "subclass", label = TRUE, label.size = 3,
               repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
-p2 <- DimPlot(data.query, reduction = "ref.umap", group.by = "predicted.subclass", label = TRUE,
+p2 <- DimPlot(data.query_cutoff, reduction = "ref.umap", group.by = "predicted.subclass", label = TRUE,
               label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Query transferred labels")
 p1 + p2
 
 data.ref$predicted.subclass <- data.ref$subclass
 combined_seurat <- merge(x = data.ref, y = data.query, project = "MergedMappedAnnotatedData")
 
-
-if(FALSE) {
-  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_500umi_ref.rds"))
-  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_500umi_query.rds"))
-  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_500umi.rds"))}
+if(TRUE) {
+  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_100umi_ref.rds"))
+  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_100umi_query.rds"))
+  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_100umi.rds"))}
