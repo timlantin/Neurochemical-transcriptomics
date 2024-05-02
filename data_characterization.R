@@ -24,14 +24,47 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_100umi_query.rds"))
-data <- subset(data, !is.na(predicted.subclass) & predicted.subclass != "NA")
-data <- subset(data, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
+data.query <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))
+#data <- subset(data, !is.na(predicted.subclass) & predicted.subclass != "NA")
+#data <- subset(data, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
 
-data.ref <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_1000umi_ref.rds"))
-#combined_seurat <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_mapped_annotated_reference_CSQW001easySci_data_500umi.rds"))
+data.ref <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_200umi_ref.rds"))
 
-#data <- RunUMAP(data, dims = 1:30, reduction = "pca", return.model = TRUE)
+
+p1 <- DimPlot(data.ref, reduction = "umap", group.by = "subclass", label = TRUE, label.size = 3,
+              repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
+p2 <- DimPlot(data.query, reduction = "ref.umap", group.by = "predicted.subclass", label = TRUE,
+              label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Query transferred labels")
+p1 + p2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#_____________________________________________________________________________________________________________________________________________________________
 
 # Function to analyze and visualize gene expression by subclass on a single plot
 analyzeGeneExpression <- function(data, gene_name, threshold) {
