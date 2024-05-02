@@ -42,6 +42,7 @@ import_main	import
 install_miniconda	install_miniconda
 install_python	install_python
 ipython	ipython
+is_py_object	is_py_object
 iterate	iterate
 iter_next	iterate
 miniconda-params	miniconda-params

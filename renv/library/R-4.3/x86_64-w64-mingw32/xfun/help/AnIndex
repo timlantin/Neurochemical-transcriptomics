@@ -32,6 +32,7 @@ embed_files	embed_file
 env_option	env_option
 existing_files	existing_files
 exit_call	exit_call
+fenced_block	fenced_block
 file_exists	dir_exists
 file_ext	file_ext
 file_string	file_string
@@ -65,6 +66,7 @@ is_windows	os
 json_vector	tojson
 loadable	pkg_attach
 magic_path	magic_path
+make_fence	fenced_block
 mark_dirs	mark_dirs
 msg_cat	msg_cat
 n2w	numbers_to_words
@@ -122,6 +124,7 @@ tree	tree
 try_error	try_error
 try_silent	try_silent
 upload_ftp	upload_ftp
+upload_imgur	upload_imgur
 upload_win_builder	upload_ftp
 url_accessible	url_accessible
 url_filename	url_filename

@@ -55,6 +55,7 @@ enableBookmarking	enableBookmarking
 eventReactive	observeEvent
 exportTestValues	exportTestValues
 exprToFunction	exprToFunction
+ExtendedTask	ExtendedTask
 fileInput	fileInput
 fillCol	fillRow
 fillPage	fillPage
@@ -148,6 +149,7 @@ onRestore	onBookmark
 onRestored	onBookmark
 onSessionEnded	onFlush
 onStop	onStop
+onUnhandledError	onFlush
 outputOptions	outputOptions
 p	reexports
 pageWithSidebar	pageWithSidebar

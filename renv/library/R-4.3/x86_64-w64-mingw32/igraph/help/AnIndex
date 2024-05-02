@@ -508,7 +508,7 @@ isomorphisms	isomorphisms
 isomorphism_class	isomorphism_class
 is_acyclic	is_acyclic
 is_biconnected	is_biconnected
-is_bipartite	make_bipartite_graph
+is_bipartite	is_bipartite
 is_chordal	is_chordal
 is_connected	components
 is_dag	is_dag
@@ -875,6 +875,7 @@ vertex_attr_names	vertex_attr_names
 vertex_connectivity	vertex_connectivity
 vertex_disjoint_paths	vertex_connectivity
 vertices	vertex
+voronoi_cells	voronoi_cells
 walktrap.community	walktrap.community
 watts.strogatz.game	watts.strogatz.game
 weighted_cliques	weighted_cliques

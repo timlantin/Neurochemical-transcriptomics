@@ -23,7 +23,6 @@ hook_movecode           Some potentially useful document hooks
 hook_pdfcrop            Built-in chunk hooks to extend knitr
 hook_plot_html          Default plot hooks for different output formats
 image_uri               Encode an image file to a data URI
-imgur_upload            Upload an image to imgur.com
 include_graphics        Embed external images in 'knitr' documents
 include_url             Embed a URL as an HTML iframe or a screenshot
                         in 'knitr' documents
@@ -70,8 +69,6 @@ opts_knit               Options for the knitr package
 opts_template           Template for creating reusable chunk options
 pandoc                  A Pandoc wrapper to convert documents to other
                         formats
-partition_chunk         Partition chunk options from the code chunk
-                        body
 pat_rnw                 Set regular expressions to read input documents
 plot_crop               Crop a plot (remove the edges) using PDFCrop or
                         ImageMagick

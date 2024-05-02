@@ -1,5 +1,6 @@
 future.apply            future.apply: Apply Function to Elements in
                         Parallel using Futures
+future.apply.options    Options used for future.apply
 future_Map              Apply a Function to Multiple List or Vector
                         Arguments
 future_apply            Apply Functions Over Array Margins via Futures

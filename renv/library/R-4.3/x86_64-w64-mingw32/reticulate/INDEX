@@ -4,6 +4,7 @@ PyClass                 Create a python class
 array_reshape           Reshape an Array
 as.character.python.builtin.bytes
                         Convert Python bytes to an R character vector
+as_iterator             Traverse a Python iterator or generator
 conda-tools             Conda Tools
 configure_environment   Configure a Python Environment
 dict                    Create Python dictionary
@@ -11,7 +12,6 @@ eng_python              A reticulate Engine for Knitr
 import                  Import a Python module
 install_miniconda       Install Miniconda
 install_python          Install Python
-iterate                 Traverse a Python iterator or generator
 miniconda_path          Path to Miniconda
 miniconda_uninstall     Remove Miniconda
 miniconda_update        Update Miniconda

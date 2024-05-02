@@ -7,5 +7,6 @@ simplicial_set_intersect	simplicial_set_intersect
 simplicial_set_union	simplicial_set_union
 tumap	tumap
 umap	umap
+umap2	umap2
 umap_transform	umap_transform
 unload_uwot	unload_uwot

@@ -23,4 +23,3 @@ gtable_width	gtable_width
 is.gtable	is.gtable
 print.gtable	print.gtable
 rbind.gtable	bind
-_PACKAGE	gtable-package

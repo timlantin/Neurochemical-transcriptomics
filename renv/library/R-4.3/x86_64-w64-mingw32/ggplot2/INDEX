@@ -17,6 +17,7 @@ annotation_map          Annotation: a map
 annotation_raster       Annotation: high-performance rectangular tiling
 autolayer               Create a ggplot layer appropriate to a
                         particular data type
+automatic_plotting      Tailoring plots to particular data types
 autoplot                Create a complete ggplot appropriate to a
                         particular data type
 borders                 Create a layer of map borders
@@ -91,6 +92,9 @@ label_bquote            Label with mathematical expressions
 labeller                Construct labelling specification
 labellers               Useful labeller functions
 labs                    Modify axis, legend, and plot labels
+layer_geoms             Layer geometry display
+layer_positions         Layer position adjustments
+layer_stats             Layer statistical transformations
 lims                    Set scale limits
 luv_colours             'colors()' in Luv space
 mean_se                 Calculate mean and standard error of the mean

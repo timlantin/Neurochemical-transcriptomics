@@ -226,7 +226,8 @@ intersection.igraph.vs
                         Intersection of vertex sequences
 is_acyclic              Acyclic graphs
 is_biconnected          Check biconnectedness
-is_bipartite            Create a bipartite graph
+is_bipartite            Checks whether the graph has a vertex attribute
+                        called 'type'.
 is_chordal              Chordality of a graph
 is_dag                  Directed acyclic graphs
 is_degseq               Check if a degree sequence is valid for a
@@ -282,6 +283,7 @@ layout_with_mds         Graph layout by multidimensional scaling
 layout_with_sugiyama    The Sugiyama graph layout generator
 local_scan              Compute local scan statistics on graphs
 make_                   Make a new graph
+make_bipartite_graph    Create a bipartite graph
 make_chordal_ring       Create an extended chordal ring graph
 make_clusters           Creates a communities object.
 make_de_bruijn_graph    De Bruijn graphs
@@ -456,6 +458,7 @@ vertex_attr             Query vertex attributes of a graph
 vertex_attr<-           Set one or more vertex attributes
 vertex_attr_names       List names of vertex attributes
 vertex_connectivity     Vertex connectivity
+voronoi_cells           Voronoi partitioning of a graph
 weighted_cliques        Functions to find weighted cliques, i.e.
                         vertex-weighted complete subgraphs in a graph
 which_multiple          Find the multiple or loop edges in a graph

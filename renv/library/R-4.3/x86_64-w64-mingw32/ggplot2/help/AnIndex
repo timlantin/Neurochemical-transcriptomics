@@ -34,6 +34,7 @@ as.list.ggproto	as.list.ggproto
 as_label	tidyeval
 as_labeller	as_labeller
 autolayer	autolayer
+automatic_plotting	automatic_plotting
 autoplot	autoplot
 AxisSecondary	ggplot2-ggproto
 benchplot	benchplot
@@ -309,9 +310,12 @@ labs	labs
 last_plot	last_plot
 layer	layer
 layer_data	ggplot_build
+layer_geoms	layer_geoms
 layer_grob	ggplot_build
+layer_positions	layer_positions
 layer_scales	ggplot_build
 layer_sf	layer_sf
+layer_stats	layer_stats
 Layout	ggplot2-ggproto
 limits	limits
 lims	lims

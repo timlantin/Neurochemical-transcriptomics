@@ -29,6 +29,7 @@ env_option              Retrieve a global option from both 'options()'
                         and environment variables
 existing_files          Find file paths that exist
 exit_call               Call 'on.exit()' in a parent function
+fenced_block            Create a fenced block in Markdown
 file_ext                Manipulate filename extensions
 file_string             Read a text file and concatenate the lines by
                         "\n"
@@ -109,6 +110,7 @@ tree                    Turn the output of 'str()' into a tree diagram
 try_error               Try an expression and see if it throws an error
 try_silent              Try to evaluate an expression silently
 upload_ftp              Upload to an FTP server via 'curl'
+upload_imgur            Upload an image to imgur.com
 url_accessible          Test if a URL is accessible
 url_filename            Extract filenames from a URLs
 valid_syntax            Check if the syntax of the code is valid

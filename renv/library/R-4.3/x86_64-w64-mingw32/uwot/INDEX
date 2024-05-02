@@ -11,5 +11,6 @@ simplicial_set_union    Merge Similarity Graph by Simplicial Set Union
 tumap                   Dimensionality Reduction Using t-Distributed
                         UMAP (t-UMAP)
 umap                    Dimensionality Reduction with UMAP
+umap2                   Dimensionality Reduction with UMAP
 umap_transform          Add New Points to an Existing Embedding
 unload_uwot             Unload a Model
