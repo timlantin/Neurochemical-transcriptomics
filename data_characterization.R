@@ -4,7 +4,7 @@
 
 # Get the system information
 sys_info <- Sys.info()
-computer_name <- sys_info["nodename"]
+computer_name <- sys_info[["nodename"]]
 
 ###### Begin by setting appropriate paths ####################################
 work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
