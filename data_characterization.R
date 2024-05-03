@@ -1,5 +1,6 @@
 # Written CS 2024
 # edited by GG 2024
+# edited by TL 2024
 
 # Get the system information
 sys_info <- Sys.info()
@@ -8,7 +9,12 @@ computer_name <- sys_info["nodename"]
 ###### Begin by setting appropriate paths ####################################
 work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
 if(computer_name == "BETADROID") {
-  work_dir <- "G:\\My Drive\\Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
+  work_dir <- "G:\\My Drive\\Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"
+} else if(computer_name == "veldt") {
+  work_dir <- "C:\\Users\\stephen\\Desktop\\wd"
+} else { 
+  print("Computer not recognized.")
+}
 setwd(work_dir)
 exp_data_dir <- getwd()
 ref_data_dir <- getwd()
