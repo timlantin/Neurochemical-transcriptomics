@@ -43,87 +43,125 @@ p2 <- DimPlot(data.query, reduction = "ref.umap", group.by = "predicted.subclass
               label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Query transferred labels")
 p1 + p2
 
+####DGE Analysis (WORK IN PROGRESS)####
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#_____________________________________________________________________________________________________________________________________________________________
-
-# Function to analyze and visualize gene expression by subclass on a single plot
-analyzeGeneExpression <- function(data, gene_name, threshold) {
-  # Define the specific subclasses of interest
-  subclasses <- c("L2/3 IT", "L4", "L5b", "L6IT", "L6CT", "Pvalb")
-  high_expression_cells <- FetchData(data, gene_name) > threshold
-  data_filtered <- subset(data, cells = which(high_expression_cells), drop=FALSE)
-  data_filtered <- subset(data_filtered, subset = predicted.subclass %in% subclasses, drop=FALSE)
-  p1 <- VlnPlot(data_filtered, features = gene_name, group.by = "predicted.subclass", pt.size = 0) + NoLegend() + ggtitle("EasySci Data")
-  data_ref_filtered <- subset(data.ref, subset = predicted.subclass %in% subclasses, drop=FALSE)
-  p2 <- VlnPlot(data_ref_filtered, features = gene_name, group.by = "predicted.subclass", pt.size = 0) + NoLegend() + ggtitle("Allen Cell Atlas Data")
-  combined_plot <- p1 + p2 + plot_layout(guides = 'collect')
-  print(combined_plot)
+# Install and load DESeq2 package if not already installed
+if (!requireNamespace("DESeq2", quietly = TRUE)) {
+  install.packages("DESeq2")
 }
+library(DESeq2)
 
-analyzeGeneExpression(data, "Slc17a7", 0.0001)
-analyzeGeneExpression(data, "Grin1", 0.0001)
-analyzeGeneExpression(data, "Adrb1", 0.0001)
+# Create DESeq2 datasets
+dds.query <- DESeqDataSetFromMatrix(countData = data.query,
+                                    colData = NULL,
+                                    design = ~ 1)
 
-# Violin plot to sanity check data
-VlnPlot(data, c("Sst"), group.by = "predicted.subclass")
-VlnPlot(data, c("Pvalb"), group.by = "predicted.subclass")
-VlnPlot(data, c("Slc32a1"), group.by = "predicted.subclass")
-VlnPlot(data, c("Gfap"), group.by = "predicted.subclass")
-VlnPlot(data, c("Slc17a7"), group.by = "predicted.subclass")
-# Noradrenergic receptors
-threshold <- 0.001
-high_expression_cells <- FetchData(data, "Vip") > threshold
-data_filtered <- subset(data, cells = which(high_expression_cells))
-VlnPlot(data, c("Vip"), group.by = "predicted.subclass")
-VlnPlot(data.ref, c("Vip"), group.by = "predicted.subclass")
+dds.ref <- DESeqDataSetFromMatrix(countData = data.ref,
+                                  colData = NULL,
+                                  design = ~ 1)
 
+# Check sample names and order
+all(rownames(data.query) == colnames(data.query))  # Should return TRUE
+all(rownames(data.ref) == colnames(data.ref))      # Should return TRUE
 
-VlnPlot(data, c("Adrb2"), group.by = "predicted.subclass")
-VlnPlot(data, c("Adrb3"), group.by = "predicted.subclass")
-VlnPlot(data, c("Adra1a"), group.by = "predicted.subclass")
-VlnPlot(data, c("Adra1b"), group.by = "predicted.subclass")
+# Set sample condition
+colData(dds.query)$condition <- "query"
+colData(dds.ref)$condition <- "ref"
 
-high_expression_cells <- FetchData(data, "Adra2a") > threshold
-data_filtered <- subset(data, cells = which(high_expression_cells))
-VlnPlot(data_filtered, c("Adra2a"), group.by = "predicted.subclass")
-VlnPlot(data.ref, c("Adra2a"), group.by = "predicted.subclass")
+# Combine datasets
+dds <- DESeqDataSet(merge(dds.query, dds.ref), design = ~ condition)
 
+# Run differential expression analysis
+dds <- DESeq(dds)
 
+# Get differential expression results
+res <- results(dds)
 
-VlnPlot(data, c("Fos"), group.by = "predicted.subclass")
-VlnPlot(data, c("Jun"), group.by = "predicted.subclass")
+# Summarize the results (adjust p-values and log2 fold changes)
+summary(res)
 
-
-FeaturePlot(combined_seurat, features = c("Slc17a7"), split.by = "dataset", max.cutoff = 3, cols = c("grey","red"), reduction = "umap")
+# Visualize results, for example, plot MA plot
+plotMA(res)
 
 
 
-data <- data@meta.data$prediction.score >= 0.8 &
-                                   !is.na(data@meta.data$predicted.subclass), ]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# #_____________________________________________________________________________________________________________________________________________________________
+
+# # Function to analyze and visualize gene expression by subclass on a single plot
+# analyzeGeneExpression <- function(data, gene_name, threshold) {
+#   # Define the specific subclasses of interest
+#   subclasses <- c("L2/3 IT", "L4", "L5b", "L6IT", "L6CT", "Pvalb")
+#   high_expression_cells <- FetchData(data, gene_name) > threshold
+#   data_filtered <- subset(data, cells = which(high_expression_cells), drop=FALSE)
+#   data_filtered <- subset(data_filtered, subset = predicted.subclass %in% subclasses, drop=FALSE)
+#   p1 <- VlnPlot(data_filtered, features = gene_name, group.by = "predicted.subclass", pt.size = 0) + NoLegend() + ggtitle("EasySci Data")
+#   data_ref_filtered <- subset(data.ref, subset = predicted.subclass %in% subclasses, drop=FALSE)
+#   p2 <- VlnPlot(data_ref_filtered, features = gene_name, group.by = "predicted.subclass", pt.size = 0) + NoLegend() + ggtitle("Allen Cell Atlas Data")
+#   combined_plot <- p1 + p2 + plot_layout(guides = 'collect')
+#   print(combined_plot)
+# }
+
+# analyzeGeneExpression(data, "Slc17a7", 0.0001)
+# analyzeGeneExpression(data, "Grin1", 0.0001)
+# analyzeGeneExpression(data, "Adrb1", 0.0001)
+
+# # Violin plot to sanity check data
+# VlnPlot(data, c("Sst"), group.by = "predicted.subclass")
+# VlnPlot(data, c("Pvalb"), group.by = "predicted.subclass")
+# VlnPlot(data, c("Slc32a1"), group.by = "predicted.subclass")
+# VlnPlot(data, c("Gfap"), group.by = "predicted.subclass")
+# VlnPlot(data, c("Slc17a7"), group.by = "predicted.subclass")
+# # Noradrenergic receptors
+# threshold <- 0.001
+# high_expression_cells <- FetchData(data, "Vip") > threshold
+# data_filtered <- subset(data, cells = which(high_expression_cells))
+# VlnPlot(data, c("Vip"), group.by = "predicted.subclass")
+# VlnPlot(data.ref, c("Vip"), group.by = "predicted.subclass")
+
+
+# VlnPlot(data, c("Adrb2"), group.by = "predicted.subclass")
+# VlnPlot(data, c("Adrb3"), group.by = "predicted.subclass")
+# VlnPlot(data, c("Adra1a"), group.by = "predicted.subclass")
+# VlnPlot(data, c("Adra1b"), group.by = "predicted.subclass")
+
+# high_expression_cells <- FetchData(data, "Adra2a") > threshold
+# data_filtered <- subset(data, cells = which(high_expression_cells))
+# VlnPlot(data_filtered, c("Adra2a"), group.by = "predicted.subclass")
+# VlnPlot(data.ref, c("Adra2a"), group.by = "predicted.subclass")
+
+
+
+# VlnPlot(data, c("Fos"), group.by = "predicted.subclass")
+# VlnPlot(data, c("Jun"), group.by = "predicted.subclass")
+
+
+# FeaturePlot(combined_seurat, features = c("Slc17a7"), split.by = "dataset", max.cutoff = 3, cols = c("grey","red"), reduction = "umap")
+
+
+
+# data <- data@meta.data$prediction.score >= 0.8 &
+#                                    !is.na(data@meta.data$predicted.subclass), ]
 
