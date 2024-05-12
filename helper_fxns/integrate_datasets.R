@@ -23,7 +23,7 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_100umi_unproc.rds"))
+merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_mapped_annotated_reference_CSQW001easySci_data_200umi.rds"))
 
 
 merged_data <- NormalizeData(merged_data)
@@ -51,7 +51,7 @@ merged_data <- RunUMAP(merged_data, dims = 1:30, reduction = "integrated.cca")
 DimPlot(merged_data, reduction = "umap", split.by = "dataset")
 
 if(TRUE) {
-  saveRDS(merged_data, file.path("intermediate_outputs", file = "integrated_annotated_reference_CSQW001easySci_data_100umi.rds"))
+  saveRDS(merged_data, file.path("intermediate_outputs", file = "integrated_annotated_reference_CSQW001easySci_data_200umi.rds"))
 }
 
 
