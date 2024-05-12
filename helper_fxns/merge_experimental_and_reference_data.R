@@ -20,20 +20,20 @@ suppressPackageStartupMessages({
   library(ggplot2)
 })
 
-umi_cutoff = 100;
+umi_cutoff = 200;
 
 # Load the data
 exp_data <- readRDS(file.path(exp_data_dir, "genes_seurat_object_mapped.RDS"))
-allen_reference <- readRDS(file.path(ref_data_dir, "allen_cortex.rds"))
+allen_reference <- readRDS(file.path(ref_data_dir, "allen_reference.rds"))
 
 
 # Clean up the EasySci experimental dataset
 exp_data[["percent.mt"]] <- PercentageFeatureSet(exp_data, pattern = "^mt-")
-data <- subset(exp_data, subset = nFeature_RNA > umi_cutoff & nFeature_RNA < 50000 & percent.mt < 10 & Sample_ID != "NA")
+data <- subset(exp_data, subset = nFeature_RNA > umi_cutoff & nFeature_RNA < 100000 & percent.mt < 10 & Sample_ID != "NA")
 
 allen_reference$dataset <- 'allen_reference'
 data$dataset <- 'experiment_data_CSQW001'
 
 combined_seurat <- merge(x = allen_reference, y = data, add.cell.ids = c("allen", "CSQW001"), project = "CombinedData")
-saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_reference_CSQW001easySci_data_100umi_unproc.rds"))
+saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_reference_CSQW001easySci_data_200umi_unproc.rds"))
 
