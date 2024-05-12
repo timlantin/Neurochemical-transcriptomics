@@ -8,7 +8,7 @@ computer_name <- sys_info["nodename"]
 ###### Begin by setting appropriate paths ####################################
 work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
 if(computer_name == "BETADROID") {
-  work_dir <- "G:\\My Drive\\#Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
+  work_dir <- "G:\\My Drive\\Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
 setwd(work_dir)
 exp_data_dir <- getwd()
 ref_data_dir <- getwd()
@@ -21,7 +21,8 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_100umi_unproc.rds"))
+merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_200umi_unproc.rds"))
+DefaultAssay(merged_data) <- "RNA"
 
 # Use the allen brain atlas reference data
 data.ref <- subset(merged_data, dataset %in% c("allen_reference"))
@@ -48,7 +49,7 @@ data.query <- AddMetaData(data.query, metadata = predictions)
 
 table(data.query$predicted.id)
 
-VlnPlot(data.query, c('Slc17a7','Slc32a1'), group.by = "predicted.id")
+#VlnPlot(data.query, c('Slc17a7','Slc32a1'), group.by = "predicted.id")
 
 
 # Unimodal UMAP projections
@@ -67,6 +68,6 @@ data.ref$predicted.subclass <- data.ref$subclass
 combined_seurat <- merge(x = data.ref, y = data.query, project = "MergedMappedAnnotatedData")
 
 if(TRUE) {
-  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_100umi_ref.rds"))
-  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_100umi_query.rds"))
-  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_100umi.rds"))}
+  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_ref.rds"))
+  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))
+  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_200umi.rds"))}
