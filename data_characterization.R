@@ -24,36 +24,105 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-data.query <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))
-#data <- subset(data, !is.na(predicted.subclass) & predicted.subclass != "NA")
-#data <- subset(data, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
+data.query <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_500umi_query.rds"))
+data.query.filtered <- subset(data.query, !is.na(predicted.subclass) & predicted.subclass != "NA")
+data.query.filtered <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
 
-data.ref <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_200umi_ref.rds"))
+data.ref <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_500umi_ref.rds"))
+
+data.integrated <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "integrated_annotated_reference_CSQW001easySci_data_500umi.rds"))
+#data.integrated <- subset(data.integrated, !is.na(predicted.subclass) & predicted.subclass != "NA")
+#data.query.filtered <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
 
 
 p1 <- DimPlot(data.ref, reduction = "umap", group.by = "subclass", label = TRUE, label.size = 3,
               repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
-p2 <- DimPlot(data.query, reduction = "ref.umap", group.by = "predicted.subclass", label = TRUE,
+p2 <- DimPlot(data.query.filtered, reduction = "ref.umap", group.by = "predicted.subclass", label = TRUE,
               label.size = 3, repel = TRUE) + NoLegend() + ggtitle("Query transferred labels")
 p1 + p2
 
 
+DimPlot(data.integrated, reduction = "umap", group.by = c("dataset", "seurat_clusters"))
+DimPlot(data.integrated, reduction = "umap", group.by = c("subclass"))
+DimPlot(data.integrated, reduction = "umap", group.by = c("subclass","seurat_clusters"), label = TRUE)
+
+
+DimPlot(data.integrated, reduction = "umap", split.by = "dataset")
+
+#Idents(data.integrated) <- "seurat_annotations"
+Idents(data.integrated)
+
+#cluster_labels <- c("0","L6 IT 1", "2", "L2/3 IT", "L4", "Pvalb", "Vip 1", "L6 CT", "Sst 1", "Meis2", "L6 IT 2", "11", "Astro", "Lamp5 1", "14", "L5 PT", "Peri", "Vip 2", "L6b", "NP", "Lamp5 2", "Sst 2", "Oligo", "Macrophage 1", "24", "25", "Vip 3", "Macrophage 2", "28", "29", "30", "31", "SMC")
+
+default_labels <- as.character(0:32)
+cluster_labels <- setNames(default_labels, default_labels)
+new_labels <- c(
+  "0" = "0", "1" = "L6 IT 1", "2" = "2", "3" = "L2/3 IT",
+  "4" = "L4", "5" = "Pvalb", "6" = "Vip 1", "7" = "L6 CT",
+  "8" = "Sst 1", "9" = "Meis2", "10" = "L6 IT 2", "11" = "11",
+  "12" = "Astro", "13" = "Lamp5 1", "14" = "14", "15" = "L5 PT",
+  "16" = "Peri", "17" = "Vip 2", "18" = "L6b", "19" = "NP",
+  "20" = "Lamp5 2", "21" = "Sst 2", "22" = "Oligo", "23" = "Macrophage 1",
+  "24" = "24", "25" = "25", "26" = "Vip 3", "27" = "Macrophage 2",
+  "28" = "28", "29" = "29", "30" = "30", "31" = "31", "32" = "SMC"
+)
+
+cluster_labels[names(new_labels)] <- new_labels
+data.integrated <- RenameIdents(data.integrated, cluster_labels)
+
+
+#Idents(data.integrated) <- factor(Idents(data.integrated), levels =cluster_labels)
+
+markers.to.plot <- c(
+  # L6 IT (Layer 6 Intratelencephalic)
+  "Slc17a7", "Rorb", "Tbr1",
+  # L2/3 (Layer 2/3)
+  "Satb2", "Cux2",
+  # L4 (Layer 4)
+  "Scnn1a",
+  # Pvalb (Parvalbumin Interneurons)
+  "Pvalb",
+  # Vip 1 (Vasoactive Intestinal Peptide Interneurons, Type 1)
+  "Vip", "Chat", "Cck",
+  # L6 CT (Layer 6 Corticothalamic)
+  "Foxp2", "Tle4", "Nfib",
+  # Sst 1 (Somatostatin Interneurons, Type 1)
+  "Sst", "Npy", "Cort",
+  # Meis2
+  "Meis2", "Sox5", "Gad2",
+  # Astro (Astrocytes)
+  "Gfap", "Aldh1l1", "Aqp4",
+  # Lamp5 (Lymphocyte antigen 96-like Interneurons)
+  "Lamp5", "Gad1",
+  # Oligo (Oligodendrocytes)
+  "Mbp", "Mog", "Olig1",
+  # Macrophage 1 (Microglia/Macrophages, Type 1)
+  "Cx3cr1", "P2ry12", "Itgam",
+  # L6b (Layer 6b)
+  "Nnat", "Nxph4", "Col6a1",
+  # NP (Neuropeptide Y)
+  "Penk", "Nos1",
+  # Peri (Pericytes)
+  "Pdgfrb", "Anpep", "Rgs5",
+  # SMC (Smooth Muscle Cells)
+  "Acta2", "Myh11", "Tagln"
+)
+
+DotPlot(data.integrated, features = markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
+  RotatedAxis()
 
 
 
+aggregate_integrated <- AggregateExpression(data.integrated, group.by = c("idents", "dataset"), return.seurat = TRUE)
+genes.to.label = c("Slc17a7", "Rorb")
 
+p1 <- CellScatter(aggregate_integrated, "L4 IT experiment-data-CSQW001", "L4 IT allen-reference", highlight = genes.to.label)
+p2 <- LabelPoints(plot = p1, points = genes.to.label, repel = TRUE)
 
+p3 <- CellScatter(aggregate_integrated, "L2/3 IT experiment_data_CSQW001", "L2/3 IT allen_reference", highlight = genes.to.label)
+p4 <- LabelPoints(plot = p3, points = genes.to.label, repel = TRUE)
 
-
-
-
-
-
-
-
-
-
-
+p2 + p4
 
 
 
