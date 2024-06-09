@@ -12,7 +12,7 @@
 <div style="text-align: center;">
 <a href="../../../doc/html/packages.html"><img class="arrow" src="../../../doc/html/left.jpg" alt="[Up]" /></a>
 <a href="../../../doc/html/index.html"><img class="arrow" src="../../../doc/html/up.jpg" alt="[Top]" /></a>
-</div><h2>Documentation for package &lsquo;Seurat&rsquo; version 5.0.3</h2>
+</div><h2>Documentation for package &lsquo;Seurat&rsquo; version 5.1.0</h2>
 
 <ul><li><a href="../DESCRIPTION">DESCRIPTION file</a>.</li>
 <li><a href="../NEWS">Package NEWS</a>.</li>
@@ -55,8 +55,6 @@
 <table style="width: 100%;">
 <tr><td style="width: 25%;"><a href="AddAzimuthResults.html">AddAzimuthResults</a></td>
 <td>Add Azimuth Results</td></tr>
-<tr><td style="width: 25%;"><a href="AddAzimuthScores.html">AddAzimuthScores</a></td>
-<td>Add Azimuth Scores</td></tr>
 <tr><td style="width: 25%;"><a href="AddModuleScore.html">AddModuleScore</a></td>
 <td>Calculate module scores for feature expression programs in single cells</td></tr>
 <tr><td style="width: 25%;"><a href="AggregateExpression.html">AggregateExpression</a></td>
@@ -151,8 +149,6 @@
 <td>Get Cell Names</td></tr>
 <tr><td style="width: 25%;"><a href="Cells.html">Cells.VisiumV1</a></td>
 <td>Get Cell Names</td></tr>
-<tr><td style="width: 25%;"><a href="CellsByImage.html">CellsByImage</a></td>
-<td>Get a vector of cell names associated with an image (or set of images)</td></tr>
 <tr><td style="width: 25%;"><a href="CellScatter.html">CellScatter</a></td>
 <td>Cell-cell scatter plot</td></tr>
 <tr><td style="width: 25%;"><a href="CellSelector.html">CellSelector</a></td>
@@ -232,18 +228,12 @@
 <td>Scatter plot of single cell data</td></tr>
 <tr><td style="width: 25%;"><a href="FetchResiduals.html">FetchResiduals</a></td>
 <td>Calculate pearson residuals of features not in the scale.data</td></tr>
-<tr><td style="width: 25%;"><a href="FetchResidualSCTModel.html">FetchResidualSCTModel</a></td>
-<td>Calculate pearson residuals of features not in the scale.data This function is the secondary function under FetchResiduals</td></tr>
-<tr><td style="width: 25%;"><a href="FetchResiduals_reference.html">FetchResiduals_reference</a></td>
-<td>temporal function to get residuals from reference</td></tr>
 <tr><td style="width: 25%;"><a href="FilterSlideSeq.html">FilterSlideSeq</a></td>
 <td>Filter stray beads from Slide-seq puck</td></tr>
 <tr><td style="width: 25%;"><a href="FindAllMarkers.html">FindAllMarkers</a></td>
 <td>Gene expression markers for all identity classes</td></tr>
 <tr><td style="width: 25%;"><a href="FindAllMarkers.html">FindAllMarkersNode</a></td>
 <td>Gene expression markers for all identity classes</td></tr>
-<tr><td style="width: 25%;"><a href="FindBridgeAnchor.html">FindBridgeAnchor</a></td>
-<td>Find bridge anchors between two unimodal datasets</td></tr>
 <tr><td style="width: 25%;"><a href="FindBridgeIntegrationAnchors.html">FindBridgeIntegrationAnchors</a></td>
 <td>Find integration bridge anchors between query and extended bridge-reference</td></tr>
 <tr><td style="width: 25%;"><a href="FindBridgeTransferAnchors.html">FindBridgeTransferAnchors</a></td>
@@ -352,6 +342,8 @@
 <tr><td style="width: 25%;"><a href="GetTissueCoordinates.html">GetTissueCoordinates.STARmap</a></td>
 <td>Get Tissue Coordinates</td></tr>
 <tr><td style="width: 25%;"><a href="GetTissueCoordinates.html">GetTissueCoordinates.VisiumV1</a></td>
+<td>Get Tissue Coordinates</td></tr>
+<tr><td style="width: 25%;"><a href="GetTissueCoordinates.html">GetTissueCoordinates.VisiumV2</a></td>
 <td>Get Tissue Coordinates</td></tr>
 <tr><td style="width: 25%;"><a href="GetTransferPredictions.html">GetTransferPredictions</a></td>
 <td>Get the predicted identity</td></tr>
@@ -604,6 +596,12 @@
 <td>Project query into UMAP coordinates of a reference</td></tr>
 <tr><td style="width: 25%;"><a href="PseudobulkExpression.html">PseudobulkExpression</a></td>
 <td>Pseudobulk Expression</td></tr>
+<tr><td style="width: 25%;"><a href="PseudobulkExpression.html">PseudobulkExpression.Assay</a></td>
+<td>Pseudobulk Expression</td></tr>
+<tr><td style="width: 25%;"><a href="PseudobulkExpression.html">PseudobulkExpression.Seurat</a></td>
+<td>Pseudobulk Expression</td></tr>
+<tr><td style="width: 25%;"><a href="PseudobulkExpression.html">PseudobulkExpression.StdAssay</a></td>
+<td>Pseudobulk Expression</td></tr>
 <tr><td style="width: 25%;"><a href="CustomPalette.html">PurpleAndYellow</a></td>
 <td>Create a custom color palette</td></tr>
 </table>
@@ -617,14 +615,20 @@
 <td>Get Spot Radius</td></tr>
 <tr><td style="width: 25%;"><a href="Radius.html">Radius.VisiumV1</a></td>
 <td>Get Spot Radius</td></tr>
+<tr><td style="width: 25%;"><a href="Radius.html">Radius.VisiumV2</a></td>
+<td>Get Spot Radius</td></tr>
 <tr><td style="width: 25%;"><a href="Read10X.html">Read10X</a></td>
 <td>Load in data from 10X</td></tr>
+<tr><td style="width: 25%;"><a href="Read10X_Coordinates.html">Read10X_Coordinates</a></td>
+<td>Load 10X Genomics Visium Tissue Positions</td></tr>
 <tr><td style="width: 25%;"><a href="Read10X_h5.html">Read10X_h5</a></td>
 <td>Read 10X hdf5 file</td></tr>
 <tr><td style="width: 25%;"><a href="Read10X_Image.html">Read10X_Image</a></td>
 <td>Load a 10X Genomics Visium Image</td></tr>
 <tr><td style="width: 25%;"><a href="Read10X_probe_metadata.html">Read10X_probe_metadata</a></td>
 <td>Read10x Probe Metadata</td></tr>
+<tr><td style="width: 25%;"><a href="Read10X_ScaleFactors.html">Read10X_ScaleFactors</a></td>
+<td>Load 10X Genomics Visium Scale Factors</td></tr>
 <tr><td style="width: 25%;"><a href="ReadAkoya.html">ReadAkoya</a></td>
 <td>Read and Load Akoya CODEX data</td></tr>
 <tr><td style="width: 25%;"><a href="ReadMtx.html">ReadMtx</a></td>
@@ -768,6 +772,8 @@
 <td>Get image scale factors</td></tr>
 <tr><td style="width: 25%;"><a href="ScaleFactors.html">ScaleFactors.VisiumV1</a></td>
 <td>Get image scale factors</td></tr>
+<tr><td style="width: 25%;"><a href="ScaleFactors.html">ScaleFactors.VisiumV2</a></td>
+<td>Get image scale factors</td></tr>
 <tr><td style="width: 25%;"><a href="ScoreJackStraw.html">ScoreJackStraw</a></td>
 <td>Compute Jackstraw scores significance.</td></tr>
 <tr><td style="width: 25%;"><a href="ScoreJackStraw.html">ScoreJackStraw.DimReduc</a></td>
@@ -901,6 +907,10 @@
 <td>The VisiumV1 class</td></tr>
 <tr><td style="width: 25%;"><a href="VisiumV1-class.html">VisiumV1-class</a></td>
 <td>The VisiumV1 class</td></tr>
+<tr><td style="width: 25%;"><a href="VisiumV2-class.html">VisiumV2</a></td>
+<td>The VisiumV2 class</td></tr>
+<tr><td style="width: 25%;"><a href="VisiumV2-class.html">VisiumV2-class</a></td>
+<td>The VisiumV2 class</td></tr>
 <tr><td style="width: 25%;"><a href="VizDimLoadings.html">VizDimLoadings</a></td>
 <td>Visualize Dimensional Reduction genes</td></tr>
 <tr><td style="width: 25%;"><a href="VlnPlot.html">VlnPlot</a></td>

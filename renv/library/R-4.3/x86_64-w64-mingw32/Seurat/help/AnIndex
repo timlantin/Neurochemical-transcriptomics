@@ -166,6 +166,7 @@ GetTissueCoordinates	reexports
 GetTissueCoordinates.SlideSeq	GetTissueCoordinates
 GetTissueCoordinates.STARmap	GetTissueCoordinates
 GetTissueCoordinates.VisiumV1	GetTissueCoordinates
+GetTissueCoordinates.VisiumV2	GetTissueCoordinates
 GetTransferPredictions	GetTransferPredictions
 Graph-class	Graph-class
 GroupCorrelation	GroupCorrelation
@@ -302,15 +303,21 @@ ProjectUMAP.default	ProjectUMAP
 ProjectUMAP.DimReduc	ProjectUMAP
 ProjectUMAP.Seurat	ProjectUMAP
 PseudobulkExpression	PseudobulkExpression
+PseudobulkExpression.Assay	PseudobulkExpression
+PseudobulkExpression.Seurat	PseudobulkExpression
+PseudobulkExpression.StdAssay	PseudobulkExpression
 PurpleAndYellow	CustomPalette
 Radius	reexports
 Radius.SlideSeq	Radius
 Radius.STARmap	Radius
 Radius.VisiumV1	Radius
+Radius.VisiumV2	Radius
 Read10X	Read10X
+Read10X_Coordinates	Read10X_Coordinates
 Read10X_h5	Read10X_h5
 Read10X_Image	Read10X_Image
 Read10X_probe_metadata	Read10X_probe_metadata
+Read10X_ScaleFactors	Read10X_ScaleFactors
 ReadAkoya	ReadAkoya
 ReadMtx	ReadMtx
 ReadNanostring	ReadNanostring
@@ -386,6 +393,7 @@ ScaleData.Seurat	ScaleData
 ScaleFactors	ScaleFactors
 scalefactors	ScaleFactors
 ScaleFactors.VisiumV1	ScaleFactors
+ScaleFactors.VisiumV2	ScaleFactors
 ScoreJackStraw	ScoreJackStraw
 ScoreJackStraw.DimReduc	ScoreJackStraw
 ScoreJackStraw.JackStrawData	ScoreJackStraw
@@ -463,6 +471,8 @@ VariableFeatures<-	reexports
 VariableGenePlot	VariableFeaturePlot
 VisiumV1	VisiumV1-class
 VisiumV1-class	VisiumV1-class
+VisiumV2	VisiumV2-class
+VisiumV2-class	VisiumV2-class
 VizDimLoadings	VizDimLoadings
 VlnPlot	VlnPlot
 VST	VST

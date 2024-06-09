@@ -11,10 +11,8 @@ anova.survreglist	survreg
 anyDuplicated.Surv	Survmethods
 as.character.Surv	Survmethods
 as.data.frame.Surv	Survmethods
-as.integer.Surv	Survmethods
 as.matrix.ratetable	survival-internal
 as.matrix.Surv	Survmethods
-as.numeric.Surv	Survmethods
 attrassign	attrassign
 attrassign.default	attrassign
 attrassign.lm	attrassign
@@ -191,6 +189,7 @@ summary.pyears	summary.pyears
 Summary.Surv	Survmethods
 summary.survexp	summary.survexp
 summary.survfit	summary.survfit
+summary.survfitms	summary.survfit
 summary.survreg	survreg.object
 Surv	Surv
 Surv2	Surv2

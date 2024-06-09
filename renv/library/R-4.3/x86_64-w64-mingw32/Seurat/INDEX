@@ -1,5 +1,4 @@
 AddAzimuthResults       Add Azimuth Results
-AddAzimuthScores        Add Azimuth Scores
 AddModuleScore          Calculate module scores for feature expression
                         programs in single cells
 AggregateExpression     Aggregated feature expression by identity class
@@ -33,8 +32,6 @@ CellCycleScoring        Score cell cycle phases
 CellScatter             Cell-cell scatter plot
 CellSelector            Cell Selector
 Cells.SCTModel          Get Cell Names
-CellsByImage            Get a vector of cell names associated with an
-                        image (or set of images)
 CollapseEmbeddingOutliers
                         Move outliers towards center on dimension
                         reduction plot
@@ -67,19 +64,11 @@ FastRowScale            Scale and/or center matrix rowwise
 FeaturePlot             Visualize 'features' on a dimensional reduction
                         plot
 FeatureScatter          Scatter plot of single cell data
-FetchResidualSCTModel   Calculate pearson residuals of features not in
-                        the scale.data This function is the secondary
-                        function under FetchResiduals
 FetchResiduals          Calculate pearson residuals of features not in
                         the scale.data
-FetchResiduals_reference
-                        temporal function to get residuals from
-                        reference
 FilterSlideSeq          Filter stray beads from Slide-seq puck
 FindAllMarkers          Gene expression markers for all identity
                         classes
-FindBridgeAnchor        Find bridge anchors between two unimodal
-                        datasets
 FindBridgeIntegrationAnchors
                         Find integration bridge anchors between query
                         and extended bridge-reference
@@ -207,7 +196,9 @@ PseudobulkExpression    Pseudobulk Expression
 RPCAIntegration         Seurat-RPCA Integration
 Radius.SlideSeq         Get Spot Radius
 Read10X                 Load in data from 10X
+Read10X_Coordinates     Load 10X Genomics Visium Tissue Positions
 Read10X_Image           Load a 10X Genomics Visium Image
+Read10X_ScaleFactors    Load 10X Genomics Visium Scale Factors
 Read10X_h5              Read 10X hdf5 file
 Read10X_probe_metadata
                         Read10x Probe Metadata
@@ -283,6 +274,7 @@ UpdateSCTAssays         Update pre-V4 Assays generated with SCTransform
 UpdateSymbolList        Get updated synonyms for gene symbols
 VariableFeaturePlot     View variable features
 VisiumV1-class          The VisiumV1 class
+VisiumV2-class          The VisiumV2 class
 VizDimLoadings          Visualize Dimensional Reduction genes
 VlnPlot                 Single cell violin plot
 as.CellDataSet          Convert objects to CellDataSet objects

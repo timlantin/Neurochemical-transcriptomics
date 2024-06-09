@@ -38,6 +38,7 @@ fips_mode	openssl_config
 hash	hash
 hashing	hash
 hmac	hash
+keccak	hash
 keygen	keygen
 mac	hash
 md4	hash

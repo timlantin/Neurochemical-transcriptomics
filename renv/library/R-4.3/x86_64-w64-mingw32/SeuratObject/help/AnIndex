@@ -240,6 +240,7 @@ Embeddings	Embeddings
 Embeddings.DimReduc	Embeddings
 Embeddings.Seurat	Embeddings
 EmptyDF	EmptyDF
+EmptyMatrix	EmptyMatrix
 ExtractField	ExtractField
 Features	Cells
 Features.Assay5	Cells

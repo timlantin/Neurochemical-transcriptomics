@@ -1,6 +1,7 @@
 ggsci-package	ggsci-package
 ggsci	ggsci-package
 pal_aaas	pal_aaas
+pal_bmj	pal_bmj
 pal_cosmic	pal_cosmic
 pal_d3	pal_d3
 pal_flatui	pal_flatui
@@ -24,6 +25,7 @@ pal_ucscgb	pal_ucscgb
 rgb_gsea	rgb_gsea
 rgb_material	rgb_material
 scale_color_aaas	scale_aaas
+scale_color_bmj	scale_bmj
 scale_color_cosmic	scale_cosmic
 scale_color_d3	scale_d3
 scale_color_flatui	scale_flatui
@@ -45,6 +47,7 @@ scale_color_tron	scale_tron
 scale_color_uchicago	scale_uchicago
 scale_color_ucscgb	scale_ucscgb
 scale_colour_aaas	scale_aaas
+scale_colour_bmj	scale_bmj
 scale_colour_cosmic	scale_cosmic
 scale_colour_d3	scale_d3
 scale_colour_flatui	scale_flatui
@@ -66,6 +69,7 @@ scale_colour_tron	scale_tron
 scale_colour_uchicago	scale_uchicago
 scale_colour_ucscgb	scale_ucscgb
 scale_fill_aaas	scale_aaas
+scale_fill_bmj	scale_bmj
 scale_fill_cosmic	scale_cosmic
 scale_fill_d3	scale_d3
 scale_fill_flatui	scale_flatui

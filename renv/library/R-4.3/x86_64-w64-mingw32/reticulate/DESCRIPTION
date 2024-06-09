@@ -1,7 +1,7 @@
 Package: reticulate
 Type: Package
 Title: Interface to 'Python'
-Version: 1.36.1
+Version: 1.37.0
 Authors@R: c(
   person("Tomasz", "Kalinowski", role = c("ctb", "cre"),
          email = "tomasz@posit.co"),
@@ -41,7 +41,7 @@ LinkingTo: Rcpp
 RoxygenNote: 7.3.1
 VignetteBuilder: knitr
 NeedsCompilation: yes
-Packaged: 2024-04-22 13:08:41 UTC; tomasz
+Packaged: 2024-05-21 13:57:48 UTC; tomasz
 Author: Tomasz Kalinowski [ctb, cre],
   Kevin Ushey [aut],
   JJ Allaire [aut],
@@ -55,6 +55,6 @@ Author: Tomasz Kalinowski [ctb, cre],
     http://tinythreadpp.bitsnbites.eu/)
 Maintainer: Tomasz Kalinowski <tomasz@posit.co>
 Repository: RSPM
-Date/Publication: 2024-04-22 22:40:13 UTC
-Built: R 4.3.0; x86_64-w64-mingw32; 2024-04-23 04:46:50 UTC; windows
+Date/Publication: 2024-05-21 15:10:07 UTC
+Built: R 4.3.0; x86_64-w64-mingw32; 2024-05-22 04:41:05 UTC; windows
 Archs: x64

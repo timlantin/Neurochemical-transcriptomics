@@ -42,6 +42,7 @@ DimReduc-validity       Dimensional Reduction Validity
 Distances               Get the Neighbor nearest neighbors distance
                         matrix
 Embeddings              Get Cell Embeddings
+EmptyMatrix             Empty Matrices
 FOV-class               The Field of View Object
 FOV-methods             'FOV' Methods
 FOV-validity            FOV Validity

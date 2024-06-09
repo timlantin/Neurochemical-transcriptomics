@@ -18,6 +18,7 @@
 ==,matrix.csr-method	SparseM.ops
 >,matrix.csr-method	SparseM.ops
 >=,matrix.csr-method	SparseM.ops
+as.matrix	SparseM.ontology
 as.matrix,ANY-method	SparseM.ontology
 as.matrix,coo-methods	SparseM.ontology
 as.matrix,csc-methods	SparseM.ontology
@@ -86,6 +87,7 @@ det,ANY-method	SparseM.ops
 det,matrix-method	SparseM.ops
 det,matrix.csr-method	SparseM.ops
 det,matrix.csr.chol-method	SparseM.ops
+determinant	SparseM.ops
 determinant,matrix.csr,logical-method	SparseM.ops
 determinant,matrix.csr,missing-method	SparseM.ops
 determinant,matrix.csr.chol,logical-method	SparseM.ops
