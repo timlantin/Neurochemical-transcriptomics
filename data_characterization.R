@@ -20,6 +20,8 @@ suppressPackageStartupMessages({
   library(ggplot2)
   library(cowplot)
   library(patchwork)
+  library(multtest)
+  library(metap)
   theme_set(theme_cowplot())
 })
 
@@ -75,54 +77,115 @@ data.integrated <- RenameIdents(data.integrated, cluster_labels)
 
 markers.to.plot <- c(
   # L6 IT (Layer 6 Intratelencephalic)
-  "Slc17a7", "Rorb", "Tbr1",
+  "Slc17a7", "Ctgf",
   # L2/3 (Layer 2/3)
-  "Satb2", "Cux2",
+  "Cux2", 
   # L4 (Layer 4)
-  "Scnn1a",
+  "Rorb", "Scnn1a",
   # Pvalb (Parvalbumin Interneurons)
   "Pvalb",
   # Vip 1 (Vasoactive Intestinal Peptide Interneurons, Type 1)
-  "Vip", "Chat", "Cck",
+  "Vip", "Chat",
   # L6 CT (Layer 6 Corticothalamic)
-  "Foxp2", "Tle4", "Nfib",
+  "Foxp2",
   # Sst 1 (Somatostatin Interneurons, Type 1)
-  "Sst", "Npy", "Cort",
+  "Sst",
   # Meis2
-  "Meis2", "Sox5", "Gad2",
+  "Meis2",
   # Astro (Astrocytes)
-  "Gfap", "Aldh1l1", "Aqp4",
+  "Gfap", "Aldh1l1",
   # Lamp5 (Lymphocyte antigen 96-like Interneurons)
-  "Lamp5", "Gad1",
+  "Lamp5", "Ndnf",
   # Oligo (Oligodendrocytes)
-  "Mbp", "Mog", "Olig1",
+  "Mbp", "Mog",
   # Macrophage 1 (Microglia/Macrophages, Type 1)
-  "Cx3cr1", "P2ry12", "Itgam",
-  # L6b (Layer 6b)
-  "Nnat", "Nxph4", "Col6a1",
-  # NP (Neuropeptide Y)
-  "Penk", "Nos1",
+  "Cx3cr1", "P2ry12",
   # Peri (Pericytes)
-  "Pdgfrb", "Anpep", "Rgs5",
+  "Pdgfrb",
   # SMC (Smooth Muscle Cells)
-  "Acta2", "Myh11", "Tagln"
+  "Acta2"
 )
 
 DotPlot(data.integrated, features = markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
   RotatedAxis()
 
 
+AR.markers.to.plot <- c(
+  # Alpha-1 adrenergic receptors
+  "Adra1a", "Adra1b", "Adra1d",
+  
+  # Alpha-2 adrenergic receptors
+  "Adra2a", "Adra2b", "Adra2c",
+  
+  # Beta adrenergic receptors
+  "Adrb1", "Adrb2", "Adrb3"
+)
 
-aggregate_integrated <- AggregateExpression(data.integrated, group.by = c("idents", "dataset"), return.seurat = TRUE)
-genes.to.label = c("Slc17a7", "Rorb")
+DotPlot(data.integrated, features = AR.markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
+  RotatedAxis()
 
-p1 <- CellScatter(aggregate_integrated, "L4 IT experiment-data-CSQW001", "L4 IT allen-reference", highlight = genes.to.label)
-p2 <- LabelPoints(plot = p1, points = genes.to.label, repel = TRUE)
+ChR.markers.to.plot <- c(
+  # Muscarinic cholinergic receptors
+  "Chrm1", "Chrm2", "Chrm3", "Chrm4", "Chrm5",
+  
+  # Nicotinic cholinergic receptor subunits (major)
+  "Chrna1", "Chrna2", "Chrna3", "Chrna4", "Chrna5", "Chrna6", "Chrna7", "Chrna9", "Chrna10",
+  "Chrnb1", "Chrnb2", "Chrnb3", "Chrnb4"
+)
 
-p3 <- CellScatter(aggregate_integrated, "L2/3 IT experiment_data_CSQW001", "L2/3 IT allen_reference", highlight = genes.to.label)
-p4 <- LabelPoints(plot = p3, points = genes.to.label, repel = TRUE)
+DotPlot(data.integrated, features = ChR.markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
+  RotatedAxis()
 
-p2 + p4
+
+DR.markers.to.plot <- c(
+  # Dopamine receptors
+  "Drd1", "Drd2", "Drd3", "Drd4", "Drd5"
+)
+
+DotPlot(data.integrated, features = DR.markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
+  RotatedAxis()
+
+
+HTR.markers.to.plot <- c(
+  # Serotonin (5-HT) receptors
+  "Htr1a", "Htr1b", "Htr1d", "Htr1e", "Htr1f",
+  "Htr2a", "Htr2b", "Htr2c",
+  "Htr3a", "Htr3b",
+  "Htr4", "Htr5a", "Htr5b", "Htr6", "Htr7"
+)
+
+DotPlot(data.integrated, features = HTR.markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
+  RotatedAxis()
+
+BrainCell.markers.to.plot <- c(
+  # Neurons (general neuronal markers)
+  "Rbfox3", "Syp",
+  
+  # Excitatory Neurons (e.g., glutamatergic)
+  "Slc17a7", "Slc17a6",
+  
+  # Inhibitory Neurons (e.g., GABAergic)
+  "Gad1", "Gad2",
+  
+  # Astrocytes
+  "Aldh1l1", "Gfap",
+  
+  # Oligodendrocytes
+  "Mog", "Mbp",
+  
+  # Microglia
+  "Cx3cr1", "P2ry12",
+  
+  # Endothelial Cells (Blood-brain barrier)
+  "Cldn5", "Pecam1",
+  
+  # Pericytes
+  "Pdgfrb", "Anpep"
+)
+
+DotPlot(data.integrated, features = BrainCell.markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
+  RotatedAxis()
+
 
 
 
