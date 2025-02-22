@@ -13,7 +13,6 @@ dpakes                  Pakes distribution
 expand.owin             Apply Expansion Rule
 gauss.hermite           Gauss-Hermite Quadrature Approximation to
                         Expectation for Normal Distribution
-indefinteg              Indefinite Integral
 is.stationary           Recognise Stationary and Poisson Point Process
                         Models
 quadratresample         Resample a Point Pattern by Resampling Quadrats

@@ -33,7 +33,9 @@ isNodeAlive	isNodeAlive
 killNode	killNode
 makeClusterMPI	makeClusterMPI
 makeClusterPSOCK	makeClusterPSOCK
+makeClusterSequential	makeClusterSequential
 makeNodePSOCK	makeClusterPSOCK
+MPI	makeClusterMPI
 parallelly.availableCores.custom	parallelly.options
 parallelly.availableCores.fallback	parallelly.options
 parallelly.availableCores.methods	parallelly.options
@@ -54,10 +56,12 @@ parallelly.makeNodePSOCK.tries	parallelly.options
 parallelly.makeNodePSOCK.tries.delay	parallelly.options
 parallelly.makeNodePSOCK.useXDR	parallelly.options
 parallelly.makeNodePSOCK.validate	parallelly.options
+parallelly.maxWorkers.localhost	parallelly.options
 parallelly.options	parallelly.options
 parallelly.supportsMulticore.disableOn	parallelly.options
 parallelly.supportsMulticore.unstable	parallelly.options
 pid_exists	pid_exists
+PSOCK	makeClusterPSOCK
 R_FUTURE_AVAILABLECORES_FALLBACK	parallelly.options
 R_FUTURE_AVAILABLECORES_SYSTEM	parallelly.options
 R_FUTURE_FORK_ENABLE	parallelly.options
@@ -79,4 +83,6 @@ R_PARALLELLY_MAKENODEPSOCK_USEXDR	parallelly.options
 R_PARALLELLY_MAKENODEPSOCK_VALIDATE	parallelly.options
 R_PARALLELLY_SUPPORTSMULTICORE_DISABLEON	parallelly.options
 R_PARALLELLY_SUPPORTSMULTICORE_UNSTABLE	parallelly.options
+SEQ	makeClusterSequential
+serializedSize	serializedSize
 supportsMulticore	supportsMulticore

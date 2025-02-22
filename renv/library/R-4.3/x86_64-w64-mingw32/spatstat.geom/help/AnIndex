@@ -12,6 +12,7 @@ acedist.noshow	spatstat.geom-internal
 acedist.show	spatstat.geom-internal
 add.texture	add.texture
 affine	affine
+affine.diagramobj	spatstat.geom-internal
 affine.distfun	methods.distfun
 affine.im	affine.im
 affine.layered	methods.layered
@@ -47,7 +48,6 @@ as.anylist	anylist
 as.array.im	as.matrix.im
 as.box3	as.box3
 as.boxx	as.boxx
-as.breakpts	spatstat.geom-internal
 as.character.unitname	spatstat.geom-internal
 as.colourmap	as.colourmap
 as.colourmap.colourmap	as.colourmap
@@ -172,8 +172,6 @@ boundingradius.ppp	boundingcircle
 box3	box3
 boxx	boxx
 break.holes	spatstat.geom-internal
-breakpts	spatstat.geom-internal
-breakpts.from.r	spatstat.geom-internal
 bufftess	bufftess
 by.im	by.im
 by.ppp	by.ppp
@@ -183,7 +181,6 @@ cellmiddles	spatstat.geom-internal
 centroid.owin	centroid.owin
 check.arc	spatstat.geom-internal
 check.finespacing	spatstat.geom-internal
-check.hist.lengths	spatstat.geom-internal
 checkbigmatrix	spatstat.geom-internal
 checkfields	spatstat.geom-internal
 chop.tess	chop.tess
@@ -271,6 +268,8 @@ cut.ppp	cut.ppp
 default.dummy	default.dummy
 default.n.tiling	spatstat.geom-internal
 default.ntile	spatstat.geom-internal
+default.symbolmap	default.symbolmap
+default.symbolmap.ppp	default.symbolmap.ppp
 delaunay	delaunay
 delaunayDistance	delaunayDistance
 deltametric	deltametric
@@ -352,7 +351,6 @@ erosion.psp	erosion
 erosionAny	erosionAny
 eval.im	eval.im
 even.breaks.owin	spatstat.geom-internal
-ewcdf	ewcdf
 exactdt	spatstat.geom-internal
 exactPdt	spatstat.geom-internal
 existsSpatstatVariable	spatstat.geom-internal
@@ -366,6 +364,7 @@ fft2D	spatstat.geom-internal
 fftwAvailable	spatstat.geom-internal
 fillNA	spatstat.geom-internal
 flipxy	flipxy
+flipxy.diagramobj	spatstat.geom-internal
 flipxy.distfun	methods.distfun
 flipxy.im	flipxy
 flipxy.infline	rotate.infline
@@ -429,12 +428,9 @@ hexgrid	hextess
 hextess	hextess
 hist.funxy	hist.funxy
 hist.im	hist.im
-hotrod	hotrod
 hsvim	rgbim
 hsvNA	spatstat.geom-internal
 hyperframe	hyperframe
-IdenticalRowPair	spatstat.geom-internal
-IdenticalRows	spatstat.geom-internal
 identify.ppp	identify.ppp
 identify.psp	identify.psp
 idorempty	spatstat.geom-internal
@@ -454,8 +450,6 @@ inradius	incircle
 inside.arc	spatstat.geom-internal
 inside.boxx	inside.boxx
 inside.owin	inside.owin
-integral	integral
-integral.density	integral.density
 integral.im	integral.im
 intensity	intensity
 intensity.ppp	intensity.ppp
@@ -537,7 +531,6 @@ logi.dummy	spatstat.geom-internal
 lookup.im	spatstat.geom-internal
 lut	lut
 majorminorversion	spatstat.geom-internal
-make.even.breaks	spatstat.geom-internal
 makeunitname	spatstat.geom-internal
 mark.scale.default	spatstat.geom-internal
 markappend	spatstat.geom-internal
@@ -572,8 +565,6 @@ Math.im	Math.im
 Math.imlist	Math.imlist
 maxflow	spatstat.geom-internal
 maxnndist	maxnndist
-mean.ecdf	mean.ewcdf
-mean.ewcdf	mean.ewcdf
 mean.im	mean.im
 meanX.owin	spatstat.geom-internal
 meanY.owin	spatstat.geom-internal
@@ -683,6 +674,7 @@ periodify.ppp	periodify
 periodify.psp	periodify
 persp.funxy	methods.funxy
 persp.im	persp.im
+persp.ppp	persp.ppp
 perspContour	perspPoints
 perspLines	perspPoints
 perspPoints	perspPoints
@@ -751,7 +743,6 @@ print.box3	methods.box3
 print.boxx	methods.boxx
 print.colourmap	spatstat.geom-internal
 print.distfun	spatstat.geom-internal
-print.ewcdf	spatstat.geom-internal
 print.funxy	spatstat.geom-internal
 print.hyperframe	spatstat.geom-internal
 print.im	print.im
@@ -823,13 +814,8 @@ quantess	quantess
 quantess.im	quantess
 quantess.owin	quantess
 quantess.ppp	quantess
-quantile.ewcdf	quantile.ewcdf
 quantile.im	quantile.im
-quantilefun	quantilefun
-quantilefun.ecdf	quantilefun
-quantilefun.ewcdf	quantilefun
 quantilefun.im	quantilefun.im
-quantilefun.interpolatedCDF	spatstat.geom-internal
 quasirandom	quasirandom
 raster.x	raster.x
 raster.xy	raster.x
@@ -855,6 +841,7 @@ rectquadrat.countEngine	spatstat.geom-internal
 redraw.simplepanel	run.simplepanel
 reflect	reflect
 reflect.default	reflect
+reflect.diagramobj	spatstat.geom-internal
 reflect.distfun	methods.distfun
 reflect.im	reflect
 reflect.infline	rotate.infline
@@ -893,6 +880,7 @@ rjitter	rjitter
 rjitter.ppp	rjitter
 rlinegrid	rlinegrid
 rotate	rotate
+rotate.diagramobj	spatstat.geom-internal
 rotate.distfun	methods.distfun
 rotate.im	rotate.im
 rotate.infline	rotate.infline
@@ -906,11 +894,9 @@ rotxypolygon	spatstat.geom-internal
 round.pp3	round.ppp
 round.ppp	round.ppp
 round.ppx	round.ppp
-rounding	rounding
-rounding.default	rounding
-rounding.pp3	rounding
-rounding.ppp	rounding
-rounding.ppx	rounding
+rounding.pp3	rounding.ppp
+rounding.ppp	rounding.ppp
+rounding.ppx	rounding.ppp
 row.names.hyperframe	spatstat.geom-internal
 row.names<-.hyperframe	spatstat.geom-internal
 rQuasi	rQuasi
@@ -979,6 +965,8 @@ sort.im	spatstat.geom-internal
 spatdim	spatdim
 spatstat.deldir.setopt	spatstat.geom-internal
 spatstat.geom	spatstat.geom-package
+spatstat.geom-deprecated	spatstat.geom-deprecated
+spatstat.geom-internal	spatstat.geom-internal
 spatstat.options	spatstat.options
 spatstat.xy.coords	spatstat.geom-internal
 spatstatDiagnostic	spatstat.geom-internal
@@ -1062,7 +1050,6 @@ to.grey	colourtools
 to.opaque	colourtools
 to.saturated	colourtools
 to.transparent	colourtools
-transformquantiles	transformquantiles
 transmat	transmat
 trianglediameters	spatstat.geom-internal
 triangulate.owin	triangulate.owin
@@ -1074,11 +1061,7 @@ union.owin	intersect.owin
 union.quad	union.quad
 unique.ppp	unique.ppp
 unique.ppx	unique.ppp
-uniquemap	uniquemap.ppp
-uniquemap.data.frame	uniquemap.default
-uniquemap.default	uniquemap.default
 uniquemap.lpp	uniquemap.ppp
-uniquemap.matrix	uniquemap.default
 uniquemap.ppp	uniquemap.ppp
 uniquemap.ppx	uniquemap.ppp
 unit.square	square
@@ -1112,7 +1095,6 @@ unmark.ppx	unmark
 unmark.psp	unmark
 unmark.splitppp	unmark
 unmark.tess	marks.tess
-unnormdensity	unnormdensity
 unstack.layered	unstack.solist
 unstack.ppp	unstack.ppp
 unstack.psp	unstack.ppp
@@ -1141,13 +1123,9 @@ warn.no.metric.support	spatstat.geom-internal
 warn.once	spatstat.geom-internal
 warn.unsupported.args	spatstat.geom-internal
 waxlyrical	spatstat.geom-internal
-weighted.median	weighted.median
-weighted.quantile	weighted.median
-weighted.var	weighted.median
 where.max	where.max
 where.min	where.max
 whichhalfplane	whichhalfplane
-whist	whist
 Window	Window
 Window.distfun	Window.tess
 Window.funxy	Window.tess

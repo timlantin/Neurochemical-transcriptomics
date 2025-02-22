@@ -26,7 +26,6 @@ gauss.hermite	gauss.hermite
 getRandomFieldsModelGen	spatstat.random-internal
 handle.rshift.args	spatstat.random-internal
 HermiteCoefs	spatstat.random-internal
-indefinteg	indefinteg
 is.cadlag	spatstat.random-internal
 is.expandable	spatstat.random-internal
 is.expandable.rmhmodel	spatstat.random-internal
@@ -153,6 +152,7 @@ runifpoispp	spatstat.random-internal
 runifpoisppOnLines	spatstat.random-internal
 rVarGamma	rVarGamma
 spatstat.random	spatstat.random-package
+spatstat.random-internal	spatstat.random-internal
 spatstatClusterModelInfo	spatstat.random-internal
 spatstatClusterSimInfo	spatstat.random-internal
 spatstatClusterSimModelMatch	spatstat.random-internal

@@ -1,5 +1,5 @@
 Package: lme4
-Version: 1.1-35.3
+Version: 1.1-35.5
 Title: Linear Mixed-Effects Models using 'Eigen' and S4
 Authors@R: c(
     person("Douglas","Bates", role="aut",
@@ -33,8 +33,9 @@ Description: Fit linear and generalized linear mixed-effects models.
     The models and their components are represented using S4 classes and
     methods.  The core computational algorithms are implemented using the
     'Eigen' C++ library for numerical linear algebra and 'RcppEigen' "glue".
-Depends: R (>= 3.5.0), Matrix (>= 1.2-1), methods, stats
-LinkingTo: Rcpp (>= 0.10.5), RcppEigen (>= 0.3.3.9.4), Matrix
+Depends: R (>= 3.6.0), Matrix, methods, stats
+LinkingTo: Rcpp (>= 0.10.5), RcppEigen (>= 0.3.3.9.4), Matrix (>=
+        1.2-3)
 Imports: graphics, grid, splines, utils, parallel, MASS, lattice, boot,
         nlme (>= 3.1-123), minqa (>= 1.1.15), nloptr (>= 1.0.4)
 Suggests: knitr, rmarkdown, MEMSS, testthat (>= 0.8.1), ggplot2,
@@ -48,7 +49,7 @@ URL: https://github.com/lme4/lme4/
 BugReports: https://github.com/lme4/lme4/issues
 Encoding: UTF-8
 NeedsCompilation: yes
-Packaged: 2024-04-15 14:33:40 UTC; bolker
+Packaged: 2024-07-01 20:52:58 UTC; bolker
 Author: Douglas Bates [aut] (<https://orcid.org/0000-0001-8316-9503>),
   Martin Maechler [aut] (<https://orcid.org/0000-0002-8685-9910>),
   Ben Bolker [aut, cre] (<https://orcid.org/0000-0002-2127-0443>),
@@ -68,6 +69,6 @@ Author: Douglas Bates [aut] (<https://orcid.org/0000-0001-8316-9503>),
   Mikael Jagan [ctb] (<https://orcid.org/0000-0002-3542-2938>)
 Maintainer: Ben Bolker <bbolker+lme4@gmail.com>
 Repository: RSPM
-Date/Publication: 2024-04-16 07:50:12 UTC
-Built: R 4.3.0; x86_64-w64-mingw32; 2024-04-27 04:56:48 UTC; windows
+Date/Publication: 2024-07-03 12:30:06 UTC
+Built: R 4.3.0; x86_64-w64-mingw32; 2024-08-25 05:22:48 UTC; windows
 Archs: x64

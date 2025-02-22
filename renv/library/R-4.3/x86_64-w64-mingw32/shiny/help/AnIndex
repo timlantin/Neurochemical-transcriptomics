@@ -24,6 +24,7 @@ br	reexports
 browserViewer	viewer
 brushedPoints	brushedPoints
 brushOpts	brushOpts
+busyIndicatorOptions	busyIndicatorOptions
 callModule	callModule
 captureStackTraces	stacktrace
 checkboxGroupInput	checkboxGroupInput
@@ -175,6 +176,7 @@ reactiveVal	reactiveVal
 reactiveValues	reactiveValues
 reactiveValuesToList	reactiveValuesToList
 reactlog	reactlog
+reactlogAddMark	reactlog
 reactlogReset	reactlog
 reactlogShow	reactlog
 reexports	reexports
@@ -284,6 +286,7 @@ updateTextInput	updateTextInput
 updateVarSelectInput	updateSelectInput
 updateVarSelectizeInput	updateSelectInput
 urlModal	urlModal
+useBusyIndicators	useBusyIndicators
 validate	validate
 validateCssUnit	reexports
 varSelectInput	varSelectInput

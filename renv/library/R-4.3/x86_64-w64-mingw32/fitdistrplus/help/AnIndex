@@ -1,4 +1,8 @@
 fitdistrplus-package	fitdistrplus
+AIC.fitdist	fitdist
+AIC.fitdistcens	fitdistcens
+BIC.fitdist	fitdist
+BIC.fitdistcens	fitdistcens
 bootdist	bootdist
 bootdistcens	bootdistcens
 cdfcomp	graphcomp
@@ -15,6 +19,8 @@ dataFAQscale1	dataFAQ
 dataFAQscale2	dataFAQ
 denscomp	graphcomp
 denscompcens	graphcompcens
+density.bootdist	bootdist
+density.bootdistcens	bootdistcens
 descdist	descdist
 detectbound	detectbound
 endosulfan	endosulfan
@@ -42,6 +48,8 @@ mse	msedist
 msedist	msedist
 plot.bootdist	bootdist
 plot.bootdistcens	bootdistcens
+plot.density.bootdist	bootdist
+plot.density.bootdistcens	bootdistcens
 plot.fitdist	fitdist
 plot.fitdistcens	fitdistcens
 plotdist	plotdist
@@ -51,10 +59,13 @@ ppcompcens	graphcompcens
 prefit	prefit
 print.bootdist	bootdist
 print.bootdistcens	bootdistcens
+print.density.bootdist	bootdist
+print.density.bootdistcens	bootdistcens
 print.descdist	descdist
 print.fitdist	fitdist
 print.fitdistcens	fitdistcens
 print.gofstat.fitdist	gofstat
+print.gofstat.fitdistcens	gofstat
 print.quantile.bootdist	quantile
 print.quantile.bootdistcens	quantile
 print.quantile.fitdist	quantile

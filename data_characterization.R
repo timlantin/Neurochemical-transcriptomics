@@ -6,9 +6,9 @@ sys_info <- Sys.info()
 computer_name <- sys_info["nodename"]
 
 ###### Begin by setting appropriate paths ####################################
-work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
+#work_dir = "B://local_seq_data//CSQW003_2//processed_neurochemical_transcriptomics//out"
 if(computer_name == "BETADROID") {
-  work_dir <- "G:\\My Drive\\Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
+  work_dir <- "B://local_seq_data//CSQW003_2//processed_neurochemical_transcriptomics//out"}
 setwd(work_dir)
 exp_data_dir <- getwd()
 ref_data_dir <- getwd()
@@ -26,13 +26,13 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-data.query <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_500umi_query.rds"))
+data.query <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW003_2_easySci_data_200umi_query.rds"))
 data.query.filtered <- subset(data.query, !is.na(predicted.subclass) & predicted.subclass != "NA")
-data.query.filtered <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
+data.query.filtered <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.75)
 
-data.ref <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW001easySci_data_500umi_ref.rds"))
+data.ref <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "mapped_annotated_reference_CSQW003_2_easySci_data_200umi_ref.rds"))
 
-data.integrated <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "integrated_annotated_reference_CSQW001easySci_data_500umi.rds"))
+data.integrated <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "integrated_annotated_reference_CSQW001easySci_data_200umi.rds"))
 #data.integrated <- subset(data.integrated, !is.na(predicted.subclass) & predicted.subclass != "NA")
 #data.query.filtered <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
 
@@ -89,21 +89,7 @@ markers.to.plot <- c(
   # L6 CT (Layer 6 Corticothalamic)
   "Foxp2",
   # Sst 1 (Somatostatin Interneurons, Type 1)
-  "Sst",
-  # Meis2
-  "Meis2",
-  # Astro (Astrocytes)
-  "Gfap", "Aldh1l1",
-  # Lamp5 (Lymphocyte antigen 96-like Interneurons)
-  "Lamp5", "Ndnf",
-  # Oligo (Oligodendrocytes)
-  "Mbp", "Mog",
-  # Macrophage 1 (Microglia/Macrophages, Type 1)
-  "Cx3cr1", "P2ry12",
-  # Peri (Pericytes)
-  "Pdgfrb",
-  # SMC (Smooth Muscle Cells)
-  "Acta2"
+  "Sst"
 )
 
 DotPlot(data.integrated, features = markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
@@ -183,8 +169,8 @@ BrainCell.markers.to.plot <- c(
   "Pdgfrb", "Anpep"
 )
 
-DotPlot(data.integrated, features = BrainCell.markers.to.plot, cols = c("blue", "red"), dot.scale = 8, split.by = "dataset") +
-  RotatedAxis()
+DotPlot(data.integrated, features = BrainCell.markers.to.plot, cols = c("blue", "red"), dot.scale = 4, split.by = "dataset") +
+  RotatedAxis() + NoLegend()
 
 
 
@@ -212,9 +198,13 @@ analyzeGeneExpression <- function(data, gene_name, threshold) {
   print(combined_plot)
 }
 
+data <- data.query.filtered
 analyzeGeneExpression(data, "Slc17a7", 0.0001)
 analyzeGeneExpression(data, "Grin1", 0.0001)
+
 analyzeGeneExpression(data, "Adrb1", 0.0001)
+analyzeGeneExpression(data, "Adra1b", 0.0001)
+
 
 # Violin plot to sanity check data
 VlnPlot(data, c("Sst"), group.by = "predicted.subclass")
@@ -232,12 +222,17 @@ VlnPlot(data.ref, c("Vip"), group.by = "predicted.subclass")
 
 VlnPlot(data, c("Adrb2"), group.by = "predicted.subclass")
 VlnPlot(data, c("Adrb3"), group.by = "predicted.subclass")
-VlnPlot(data, c("Adra1a"), group.by = "predicted.subclass")
-VlnPlot(data, c("Adra1b"), group.by = "predicted.subclass")
+VlnPlot(data, c("Adra1a"), group.by = "predicted.subclass", pt.size = 0.0)
+VlnPlot(data, c("Adra1b"), group.by = "predicted.subclass", pt.size = 0.0)
+VlnPlot(data, c("Adrb1"), group.by = "predicted.subclass", pt.size = 0.0)
+
 
 high_expression_cells <- FetchData(data, "Adra2a") > threshold
 data_filtered <- subset(data, cells = which(high_expression_cells))
 VlnPlot(data_filtered, c("Adra2a"), group.by = "predicted.subclass")
+
+
+
 VlnPlot(data.ref, c("Adra2a"), group.by = "predicted.subclass")
 
 
@@ -253,3 +248,52 @@ FeaturePlot(combined_seurat, features = c("Slc17a7"), split.by = "dataset", max.
 data <- data@meta.data$prediction.score >= 0.8 &
                                    !is.na(data@meta.data$predicted.subclass), ]
 
+
+
+
+
+data$celltype.stim <- paste(data$predicted.subclass, data$Treatment, sep = "_")
+
+
+Lamp5.de <- FindMarkers(data, ident.1 = "Lamp5_RL-LC-Gi-DREADD+CNO", ident.2 = "Lamp5_RL-LC-Gq-DREADD+CNO", ident.3 = "Lamp5_RL-LC-PBS+Saline", min.pct = 0.25)
+
+
+
+pseudo_data <- AggregateExpression(data, assays = "RNA", return.seurat = T, group.by = c("Treatment", "Sample_ID", "predicted.subclass"))
+
+
+tail(Cells(pseudo_data))
+
+pseudo_data$celltype.stim <- paste(pseudo_data$predicted.subclass, pseudo_data$Treatment, sep = "_")
+
+
+Idents(pseudo_data) <- "celltype.stim"
+
+bulk.Lamp5.de <- FindMarkers(object = pseudo_data, 
+                            ident.1 = "L6 IT_RL-LC-Gq-DREADD+CNO", 
+                            ident.2 = "L6 IT_RL-LC-Gi-DREADD+CNO",
+                            test.use = "DESeq2")
+head(bulk.Lamp5.de, n = 15)
+
+
+DimPlot(data.query, reduction = "ref.umap", group.by = "Sample_ID") +
+  ggtitle("UMAP colored by Sample ID and Treatment")
+
+
+library(dplyr)
+
+Idents(pseudo_data) <- "celltype.stim"
+
+data.markers <- FindAllMarkers(pseudo_data, only.pos = TRUE)
+
+data.markers %>%
+  group_by(cluster) %>%
+  dplyr::filter(avg_log2FC > 1)
+
+data.markers %>%
+  group_by(cluster) %>%
+  dplyr::filter(avg_log2FC > 1) %>%
+  slice_head(n = 1) %>%
+  ungroup() -> top2
+
+DoHeatmap(pseudo_data, features = top2$gene) + NoLegend()

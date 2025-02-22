@@ -1,5 +1,3 @@
-CDF                     Cumulative Distribution Function From Kernel
-                        Density Estimate
 Emark                   Diagnostics for random marking
 F3est                   Empty Space Function of a Three-Dimensional
                         Point Pattern
@@ -95,7 +93,6 @@ bw.CvL.adaptive         Select Adaptive Bandwidth for Kernel Estimation
                         Using Cronie-Van Lieshout Criterion
 bw.CvLHeat              Bandwidth Selection for Diffusion Smoother by
                         Cronie-van Lieshout Rule
-bw.abram                Abramson's Adaptive Bandwidths
 bw.abram.ppp            Abramson's Adaptive Bandwidths For Spatial
                         Point Pattern
 bw.diggle               Cross Validated Bandwidth Selection for Kernel
@@ -138,7 +135,8 @@ density.ppp             Kernel Smoothed Intensity of Point Pattern
 density.psp             Kernel Smoothing of Line Segment Pattern
 density.splitppp        Kernel Smoothed Intensity of Split Point
                         Pattern
-densityAdaptiveKernel   Adaptive Kernel Estimate of Intensity of Point
+densityAdaptiveKernel.ppp
+                        Adaptive Kernel Estimate of Intensity of Point
                         Pattern
 densityAdaptiveKernel.splitppp
                         Adaptive Kernel Estimate of Intensity for Split
@@ -157,7 +155,6 @@ dg.sigtrace             Significance Trace of Dao-Genton Test
 dg.test                 Dao-Genton Adjusted Goodness-Of-Fit Test
 dimhat                  Estimate Dimension of Central Subspace
 distcdf                 Distribution Function of Interpoint Distance
-dkernel                 Kernel distributions and random generation
 domain.quadrattest      Extract the Domain of any Spatial Object
 edge.Ripley             Ripley's Isotropic Edge Correction
 edge.Trans              Translation Edge Correction
@@ -184,12 +181,6 @@ idw                     Inverse-distance weighted smoothing of
                         observations at irregular points
 increment.fv            Increments of a Function
 integral.fv             Compute Integral of Function Object
-kaplan.meier            Kaplan-Meier Estimator using Histogram Data
-kernel.factor           Scale factor for density kernel
-kernel.moment           Incomplete Moment of Smoothing Kernel
-kernel.squint           Integral of Squared Kernel
-km.rs                   Kaplan-Meier and Reduced Sample Estimator using
-                        Histograms
 laslett                 Laslett's Transform
 localK                  Neighbourhood density function
 localKcross             Local Multitype K Function (Cross-Type)
@@ -259,12 +250,10 @@ quadrat.test            Dispersion Test for Spatial Point Pattern Based
                         on Quadrat Counts
 quadrat.test.splitppp   Dispersion Test of CSR for Split Point Pattern
                         Based on Quadrat Counts
-quantile.density        Quantiles of a Density Estimate
 radcumint               Radial Cumulative Integral
 rat                     Ratio object
 rectcontact             Contact Distribution Function using Rectangular
                         Structuring Element
-reduced.sample          Reduced Sample Estimator using Histogram Data
 reload.or.compute       Compute Unless Previously Saved
 relrisk                 Estimate of Spatially-Varying Relative Risk
 relrisk.ppp             Nonparametric Estimate of Spatially-Varying
@@ -289,8 +278,6 @@ spatialcdf              Spatial Cumulative Distribution Function
 spatstat.explore-package
                         The spatstat.explore Package
 ssf                     Spatially Sampled Function
-stieltjes               Compute Integral of Function Against Cumulative
-                        Distribution
 stienen                 Stienen Diagram
 studpermu.test          Studentised Permutation Test
 subspaceDistance        Distance Between Linear Spaces

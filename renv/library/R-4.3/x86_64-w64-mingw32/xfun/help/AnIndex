@@ -66,6 +66,8 @@ is_unix	os
 is_web_path	is_web_path
 is_windows	os
 json_vector	tojson
+lazy_load	lazy_save
+lazy_save	lazy_save
 loadable	pkg_attach
 magic_path	magic_path
 make_fence	fenced_block

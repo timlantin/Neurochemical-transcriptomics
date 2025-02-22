@@ -38,7 +38,7 @@ file_string             Read a text file and concatenate the lines by
 format_bytes            Format numbers of bytes using a specified unit
 from_root               Get the relative path of a path in a project
                         relative to the current working directory
-github_releases         Get the tags of Github releases of a repository
+github_releases         Get the tags of GitHub releases of a repository
 grep_sub                Perform replacement with 'gsub()' on elements
                         matched from 'grep()'
 gsub_file               Search and replace strings in files
@@ -54,6 +54,7 @@ is_blank                Test if a character vector consists of blank
 is_sub_path             Test if a path is a subpath of a dir
 is_web_path             Test if a path is a web path
 is_windows              Test for types of operating systems
+lazy_save               Save objects to files and lazy-load them
 magic_path              Find a file or directory under a root directory
 mark_dirs               Mark some paths as directories
 md5                     Calculate the MD5 checksums of R objects

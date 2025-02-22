@@ -23,6 +23,10 @@ killNode                Terminate one or more cluster nodes using
                         process signaling
 makeClusterMPI          Create a Message Passing Interface (MPI)
                         Cluster of R Workers for Parallel Processing
+makeClusterSequential   Create a "parallel" cluster running
+                        sequentially in the current session
 parallelly.options      Options Used by the 'parallelly' Package
+serializedSize          Calculate the size of an R object when it is
+                        serialized
 supportsMulticore       Check If Forked Processing ("multicore") is
                         Supported

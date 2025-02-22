@@ -6,12 +6,13 @@ sys_info <- Sys.info()
 computer_name <- sys_info["nodename"]
 
 ###### Begin by setting appropriate paths ####################################
-work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
+#work_dir = "B://local_seq_data//CSQW003_2//processed_neurochemical_transcriptomics//out"
 if(computer_name == "BETADROID") {
-  work_dir <- "G:\\My Drive\\Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
+  work_dir <- "B://local_seq_data//CSQW003_2//processed_neurochemical_transcriptomics//out"}
+#work_dir <- "B://local_seq_data//CSQW001//processed_LCStim_pilot//out"}
 setwd(work_dir)
 exp_data_dir <- getwd()
-ref_data_dir <- getwd()
+ref_data_dir <- "B://local_seq_data//reference_data"
 ##############################################################################
 
 # Load necessary libraries
@@ -23,7 +24,8 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_mapped_annotated_reference_CSQW001easySci_data_200umi.rds"))
+merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_mapped_annotated_reference_CSQW003_2_easySci_data_200umi.rds"))
+DefaultAssay(merged_data) <- "RNA"
 
 
 merged_data <- NormalizeData(merged_data)
@@ -53,6 +55,12 @@ DimPlot(merged_data, reduction = "umap", split.by = "dataset")
 if(TRUE) {
   saveRDS(merged_data, file.path("intermediate_outputs", file = "integrated_annotated_reference_CSQW001easySci_data_200umi.rds"))
 }
+
+
+
+
+
+
 
 
 

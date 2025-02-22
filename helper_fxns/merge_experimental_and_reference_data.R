@@ -6,12 +6,12 @@ sys_info <- Sys.info()
 computer_name <- sys_info["nodename"]
 
 ###### Begin by setting appropriate paths ####################################
-work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
+#work_dir = "B://local_seq_data//CSQW003_2//processed_neurochemical_transcriptomics//out"
 if(computer_name == "BETADROID") {
-  work_dir <- "G:\\My Drive\\Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
+  work_dir <- "B://local_seq_data//CSQW003_2//processed_neurochemical_transcriptomics//out"}
 setwd(work_dir)
 exp_data_dir <- getwd()
-ref_data_dir <- getwd()
+ref_data_dir <- "B://local_seq_data//reference_data"
 ##############################################################################
 
 # Load necessary libraries
@@ -23,17 +23,17 @@ suppressPackageStartupMessages({
 umi_cutoff = 200;
 
 # Load the data
-exp_data <- readRDS(file.path(exp_data_dir, "genes_seurat_object_mapped.RDS"))
-allen_reference <- readRDS(file.path(ref_data_dir, "allen_reference.rds"))
+exp_data <- readRDS(file.path(exp_data_dir, "genes.RDS"))
+allen_cortex <- readRDS(file.path(ref_data_dir, "allen_cortex.rds"))
 
 
 # Clean up the EasySci experimental dataset
 exp_data[["percent.mt"]] <- PercentageFeatureSet(exp_data, pattern = "^mt-")
 data <- subset(exp_data, subset = nFeature_RNA > umi_cutoff & nFeature_RNA < 100000 & percent.mt < 10 & Sample_ID != "NA")
 
-allen_reference$dataset <- 'allen_reference'
-data$dataset <- 'experiment_data_CSQW001'
+allen_cortex$dataset <- 'allen_cortex'
+data$dataset <- 'experiment_data_CSQW003_2'
 
-combined_seurat <- merge(x = allen_reference, y = data, add.cell.ids = c("allen", "CSQW001"), project = "CombinedData")
-saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_reference_CSQW001easySci_data_200umi_unproc.rds"))
+combined_seurat <- merge(x = allen_cortex, y = data, add.cell.ids = c("allen", "CSQW003_2"), project = "CombinedData")
+saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_reference_CSQW003_2_easySci_data_200umi_unproc.rds"))
 

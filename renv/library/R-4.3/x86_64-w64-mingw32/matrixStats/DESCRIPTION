@@ -1,5 +1,5 @@
 Package: matrixStats
-Version: 1.3.0
+Version: 1.4.1
 Depends: R (>= 2.12.0)
 Suggests: utils, base64enc, ggplot2, knitr, markdown, microbenchmark,
         R.devices, R.rsp
@@ -44,10 +44,10 @@ NeedsCompilation: yes
 ByteCompile: TRUE
 URL: https://github.com/HenrikBengtsson/matrixStats
 BugReports: https://github.com/HenrikBengtsson/matrixStats/issues
-RoxygenNote: 7.3.1
-Packaged: 2024-04-10 19:34:08 UTC; henrik
+RoxygenNote: 7.3.2
+Packaged: 2024-09-07 01:28:08 UTC; henrik
 Repository: RSPM
-Date/Publication: 2024-04-11 08:10:15 UTC
+Date/Publication: 2024-09-08 08:40:02 UTC
 Encoding: UTF-8
-Built: R 4.3.0; x86_64-w64-mingw32; 2024-04-12 04:35:31 UTC; windows
+Built: R 4.3.0; x86_64-w64-mingw32; 2024-09-09 04:07:04 UTC; windows
 Archs: x64

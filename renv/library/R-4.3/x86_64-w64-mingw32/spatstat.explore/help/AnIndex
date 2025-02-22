@@ -38,7 +38,6 @@ bits.envelope	bits.envelope
 bits.test	bits.test
 blur	blur
 boyce	boyce
-bw.abram	bw.abram
 bw.abram.ppp	bw.abram.ppp
 bw.CvL	bw.CvL
 bw.CvL.adaptive	bw.CvL.adaptive
@@ -62,8 +61,6 @@ calc.SAVE	spatstat.explore-internal
 calc.SIR	spatstat.explore-internal
 calc.TSE	spatstat.explore-internal
 cbind.fv	bind.fv
-CDF	CDF
-CDF.density	CDF
 cdf.test	cdf.test
 cdf.test.ppp	cdf.test
 censtimeCDFest	spatstat.explore-internal
@@ -100,8 +97,7 @@ density.ppp	density.ppp
 density.ppplist	density.splitppp
 density.psp	density.psp
 density.splitppp	density.splitppp
-densityAdaptiveKernel	densityAdaptiveKernel
-densityAdaptiveKernel.ppp	densityAdaptiveKernel
+densityAdaptiveKernel.ppp	densityAdaptiveKernel.ppp
 densityAdaptiveKernel.ppplist	densityAdaptiveKernel.splitppp
 densityAdaptiveKernel.splitppp	densityAdaptiveKernel.splitppp
 densitycrossEngine	spatstat.explore-internal
@@ -126,7 +122,6 @@ dimnames.fasp	spatstat.explore-internal
 dimnames<-.fasp	spatstat.explore-internal
 distcdf	distcdf
 distributecbind	spatstat.explore-internal
-dkernel	dkernel
 domain.quadrattest	domain.quadrattest
 edge.Ripley	edge.Ripley
 edge.Trans	edge.Trans
@@ -224,20 +219,14 @@ Jmulti	Jmulti
 Jmulti.inhom	Jmulti.inhom
 k3engine	spatstat.explore-internal
 K3est	K3est
-kaplan.meier	kaplan.meier
 Kborder.engine	spatstat.explore-internal
 Kcross	Kcross
 Kcross.inhom	Kcross.inhom
 Kdot	Kdot
 Kdot.inhom	Kdot.inhom
-kernel.factor	kernel.factor
-kernel.moment	kernel.moment
-kernel.squint	kernel.squint
 Kest	Kest
 Kest.fft	Kest.fft
 Kinhom	Kinhom
-km.rs	km.rs
-km.rs.opt	spatstat.explore-internal
 Kmark	Kmark
 Kmeasure	Kmeasure
 Kmulti	Kmulti
@@ -290,7 +279,6 @@ marktable	marktable
 markvar	Smooth.ppp
 markvario	markvario
 maskLaslett	spatstat.explore-internal
-match.kernel	spatstat.explore-internal
 match2DkernelName	spatstat.explore-internal
 Math.fasp	Math.fasp
 Math.fv	Math.fv
@@ -339,7 +327,6 @@ pcfdot.inhom	pcfdot.inhom
 pcfinhom	pcfinhom
 pcfmulti	pcfmulti
 pcfmulti.inhom	spatstat.explore-internal
-pkernel	dkernel
 plot.bermantest	plot.bermantest
 plot.bw.frac	spatstat.explore-internal
 plot.bw.optim	spatstat.explore-internal
@@ -390,14 +377,12 @@ print.Smoothfun	spatstat.explore-internal
 print.ssf	methods.ssf
 print.summary.bw.optim	spatstat.explore-internal
 print.summary.ssf	spatstat.explore-internal
-qkernel	dkernel
 QQversion	PPversion
 quadrat.test	quadrat.test
 quadrat.test.ppp	quadrat.test
 quadrat.test.quadratcount	quadrat.test
 quadrat.test.splitppp	quadrat.test.splitppp
 quadrat.testEngine	spatstat.explore-internal
-quantile.density	quantile.density
 radcumint	radcumint
 range.ssf	methods.ssf
 rat	rat
@@ -408,7 +393,6 @@ rebadge.fv	spatstat.explore-internal
 rebadgeLabels	spatstat.explore-internal
 reconcile.fv	spatstat.explore-internal
 rectcontact	rectcontact
-reduced.sample	reduced.sample
 RelevantDeviation	spatstat.explore-internal
 reload.or.compute	reload.or.compute
 relrisk	relrisk
@@ -429,7 +413,6 @@ rhohat.ppp	rhohat
 rhohat.quad	rhohat
 rhohatCalc	spatstat.explore-internal
 rhohatEngine	spatstat.explore-internal
-rkernel	dkernel
 rmax.Rigid	spatstat.explore-internal
 rmax.Ripley	edge.Ripley
 rmax.rule	spatstat.explore-internal
@@ -489,12 +472,11 @@ SpatialMedian.ppp	SpatialMedian.ppp
 SpatialQuantile	SpatialQuantile
 SpatialQuantile.ppp	SpatialQuantile.ppp
 spatstat.explore	spatstat.explore-package
+spatstat.explore-deprecated	spatstat.explore-deprecated
+spatstat.explore-internal	spatstat.explore-internal
 sphere.volume	spatstat.explore-internal
 ssf	ssf
-stieltjes	stieltjes
-StieltjesCalc	spatstat.explore-internal
 StieltjesCalc.fv	spatstat.explore-internal
-StieltjesCalc.stepfun	spatstat.explore-internal
 stienen	stienen
 stienenSet	stienen
 studpermu.test	studpermu.test

@@ -6,9 +6,9 @@ sys_info <- Sys.info()
 computer_name <- sys_info["nodename"]
 
 ###### Begin by setting appropriate paths ####################################
-work_dir = "G:\\.shortcut-targets-by-id\\1EjmsLGo9MNBa0W1wG2IrXxZlq4EymjG_\\genes"
+#work_dir = "B://local_seq_data//CSQW003_2//processed_neurochemical_transcriptomics//out"
 if(computer_name == "BETADROID") {
-  work_dir <- "G:\\My Drive\\Projects\\Project_Neurodynamic-Control\\Processed-Sequencing-Data\\2024-01-17_CSQW001\\outs_3323_paired_end_gencode\\report\\out\\genes"}
+  work_dir <- "B://local_seq_data//CSQW003_2//processed_neurochemical_transcriptomics//out"}
 setwd(work_dir)
 exp_data_dir <- getwd()
 ref_data_dir <- getwd()
@@ -21,15 +21,13 @@ suppressPackageStartupMessages({
 })
 
 # Load the data
-merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW001easySci_data_200umi_unproc.rds"))
+merged_data <- readRDS(file.path(exp_data_dir, "intermediate_outputs", "merged_reference_CSQW003_2_easySci_data_200umi_unproc.rds"))
 DefaultAssay(merged_data) <- "RNA"
+data.ref <- subset(merged_data, dataset %in% c("allen_cortex"))
 
-# Use the allen brain atlas reference data
-data.ref <- subset(merged_data, dataset %in% c("allen_reference"))
-
-# pre-process dataset (without integration)
-data.ref <- NormalizeData(data.ref)
-data.ref <- FindVariableFeatures(data.ref)
+# Process with specific layer
+data.ref <- NormalizeData(data.ref, verbose = TRUE)
+data.ref <- FindVariableFeatures(data.ref, verbose = TRUE)
 data.ref <- ScaleData(data.ref)
 data.ref <- RunPCA(data.ref)
 data.ref <- FindNeighbors(data.ref, dims = 1:30)
@@ -40,7 +38,8 @@ DimPlot(data.ref, group.by = c("subclass", "dataset"))
 
 
 # select the easysci data for the query dataset
-data.query <- subset(merged_data, dataset %in% c("experiment_data_CSQW001"))
+DefaultAssay(merged_data) <- "RNA"
+data.query <- subset(merged_data, dataset %in% c("experiment_data_CSQW003_2"))
 data.query <- NormalizeData(data.query)
 data.anchors <- FindTransferAnchors(reference = data.ref, query = data.query, dims = 1:30,
                                         reference.reduction = "pca")
@@ -56,7 +55,7 @@ table(data.query$predicted.id)
 data.ref <- RunUMAP(data.ref, dims = 1:30, reduction = "pca", return.model = TRUE)
 data.query <- MapQuery(anchorset = data.anchors, reference = data.ref, query = data.query,
                            refdata = list(subclass = "subclass"), reference.reduction = "pca", reduction.model = "umap")
-data.query_cutoff <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.50)
+data.query_cutoff <- subset(data.query, !is.na(predicted.subclass.score) & predicted.subclass.score > 0.60)
 
 p1 <- DimPlot(data.ref, reduction = "umap", group.by = "subclass", label = TRUE, label.size = 3,
               repel = TRUE) + NoLegend() + ggtitle("Reference annotations")
@@ -68,6 +67,6 @@ data.ref$predicted.subclass <- data.ref$subclass
 combined_seurat <- merge(x = data.ref, y = data.query, project = "MergedMappedAnnotatedData")
 
 if(TRUE) {
-  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_ref.rds"))
-  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW001easySci_data_200umi_query.rds"))
-  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW001easySci_data_200umi.rds"))}
+  saveRDS(data.ref, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW003_2_easySci_data_200umi_ref.rds"))
+  saveRDS(data.query, file.path("intermediate_outputs",file = "mapped_annotated_reference_CSQW003_2_easySci_data_200umi_query.rds"))
+  saveRDS(combined_seurat, file.path("intermediate_outputs",file = "merged_mapped_annotated_reference_CSQW003_2easySci_data_200umi.rds"))}

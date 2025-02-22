@@ -14,6 +14,8 @@ commasep                List of Items Separated By Commas
 do.call.matched         Call a Function, Passing Only Recognised
                         Arguments
 do.call.without         Call a Function, Omitting Certain Arguments
+evenly.spaced           Determine Whether a Vector is Evenly Spaced and
+                        Increasing
 exactCutBreaks          Determine Breakpoints for Cut
 expand.polynom          Expand Symbolic Polynomials in a Formula
 fastFindInterval        Find Intervals Containing Given Data
@@ -33,6 +35,8 @@ resolve.defaults        Determine Values of Variables Using Several
                         Default Rules
 revcumsum               Reverse Cumulative Sum
 simplenumber            Simple Rational Number
+spatstat.utils-deprecated
+                        Deprecated Functions of spatstat.utils Package
 spatstat.utils-package
                         The spatstat.utils Package
 spatstatLocator         Graphical Input

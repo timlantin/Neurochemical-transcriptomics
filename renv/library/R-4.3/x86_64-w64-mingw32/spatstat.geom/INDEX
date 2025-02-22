@@ -135,6 +135,9 @@ crossing.psp            Crossing Points of Two Line Segment Patterns
 cut.im                  Convert Pixel Image from Numeric to Factor
 cut.ppp                 Classify Points in a Point Pattern
 default.dummy           Generate a Default Pattern of Dummy Points
+default.symbolmap       Default Symbol Map for Plotting a Spatial
+                        Pattern
+default.symbolmap.ppp   Default Symbol Map for Point Pattern
 delaunay                Delaunay Triangulation of Point Pattern
 delaunayDistance        Distance on Delaunay Triangulation
 deltametric             Delta Metric
@@ -176,8 +179,6 @@ eroded.areas            Areas of Morphological Erosions
 erosion                 Morphological Erosion by a Disc
 erosionAny              Morphological Erosion of Windows
 eval.im                 Evaluate Expression Involving Pixel Images
-ewcdf                   Weighted Empirical Cumulative Distribution
-                        Function
 extrapolate.psp         Extrapolate Line Segments to Obtain Infinite
                         Lines
 fardist                 Farthest Distance to Boundary of Window
@@ -199,7 +200,6 @@ head.ppp                First or Last Part of a Spatial Pattern
 hextess                 Hexagonal Grid or Tessellation
 hist.funxy              Histogram of Values of a Spatial Function
 hist.im                 Histogram of Pixel Values in an Image
-hotrod                  Heat Kernel for a One-Dimensional Rod
 hyperframe              Hyper Data Frame
 identify.ppp            Identify Points in a Point Pattern
 identify.psp            Identify Segments in a Line Segment Pattern
@@ -212,9 +212,6 @@ infline                 Infinite Straight Lines
 inside.boxx             Test Whether Points Are Inside A
                         Multidimensional Box
 inside.owin             Test Whether Points Are Inside A Window
-integral                Integral of a Function or Spatial Object
-integral.density        Compute Integral of One-Dimensional Kernel
-                        Density Estimate.
 integral.im             Integral of a Pixel Image
 intensity               Intensity of a Dataset or a Model
 intensity.ppp           Empirical Intensity of Point Pattern
@@ -267,8 +264,6 @@ markstat                Summarise Marks in Every Neighbourhood in a
 matchingdist            Distance for a Point Pattern Matching
 maxnndist               Compute Minimum or Maximum Nearest-Neighbour
                         Distance
-mean.ewcdf              Mean of Empirical Cumulative Distribution
-                        Function
 mean.im                 Mean and Median of Pixel Values in an Image
 mergeLevels             Merge Levels of a Factor
 methods.box3            Methods for Three-Dimensional Box
@@ -324,6 +319,7 @@ pairdist.psp            Pairwise distances between line segments
 perimeter               Perimeter Length of Window
 periodify               Make Periodic Copies of a Spatial Pattern
 persp.im                Perspective Plot of Pixel Image
+persp.ppp               Perspective Plot of Marked Point Pattern
 perspPoints             Draw Points or Lines on a Surface Viewed in
                         Perspective
 pixelcentres            Extract Pixel Centres as Point Pattern
@@ -384,10 +380,7 @@ quadscheme              Generate a Quadrature Scheme from a Point
 quadscheme.logi         Generate a Logistic Regression Quadrature
                         Scheme from a Point Pattern
 quantess                Quantile Tessellation
-quantile.ewcdf          Quantiles of Weighted Empirical Cumulative
-                        Distribution Function
 quantile.im             Sample Quantiles of Pixel Image
-quantilefun             Quantile Function
 quantilefun.im          Quantile Function for Images
 quasirandom             Quasirandom Patterns
 rQuasi                  Generate Quasirandom Point Pattern in Given
@@ -421,7 +414,7 @@ rotate.owin             Rotate a Window
 rotate.ppp              Rotate a Point Pattern
 rotate.psp              Rotate a Line Segment Pattern
 round.ppp               Apply Numerical Rounding to Spatial Coordinates
-rounding                Detect Numerical Rounding
+rounding.ppp            Detect Numerical Rounding
 rsyst                   Simulate systematic random point pattern
 run.simplepanel         Run Point-and-Click Interface
 runifrect               Generate N Uniform Random Points in a Rectangle
@@ -488,7 +481,6 @@ tiles                   Extract List of Tiles in a Tessellation
 tiles.empty             Check For Empty Tiles in a Tessellation
 timeTaken               Extract the Total Computation Time
 timed                   Record the Computation Time
-transformquantiles      Transform the Quantiles
 transmat                Convert Pixel Array Between Different
                         Conventions
 triangulate.owin        Decompose Window into Triangles
@@ -497,11 +489,9 @@ tweak.colourmap         Change Colour Values in a Colour Map
 union.quad              Union of Data and Dummy Points
 unique.ppp              Extract Unique Points from a Spatial Point
                         Pattern
-uniquemap.default       Map Duplicate Entries to Unique Entries
 uniquemap.ppp           Map Duplicate Entries to Unique Entries
 unitname                Name for Unit of Length
 unmark                  Remove Marks
-unnormdensity           Weighted kernel smoother
 unstack.ppp             Separate Multiple Columns of Marks
 unstack.solist          Unstack Each Spatial Object in a List of
                         Objects
@@ -509,11 +499,9 @@ update.symbolmap        Update a Graphics Symbol Map.
 venn.tess               Tessellation Delimited by Several Sets
 vertices                Vertices of a Window
 volume                  Volume of an Object
-weighted.median         Weighted Median, Quantiles or Variance
 where.max               Find Location of Maximum in a Pixel Image
 whichhalfplane          Test Which Side of Infinite Line a Point Falls
                         On
-whist                   Weighted Histogram
 with.hyperframe         Evaluate an Expression in Each Row of a
                         Hyperframe
 yardstick               Text, Arrow or Scale Bar in a Diagram

@@ -43,9 +43,9 @@ dropifsingle	spatstat.utils-internal
 dround	spatstat.utils-internal
 ensure2vector	spatstat.utils-internal
 ensure3Darray	spatstat.utils-internal
-equispaced	spatstat.utils-internal
+equispaced	spatstat.utils-deprecated
 eratosthenes	spatstat.utils-internal
-evenly.spaced	spatstat.utils-internal
+evenly.spaced	evenly.spaced
 exactCutBreaks	exactCutBreaks
 exceedsMaxArraySize	spatstat.utils-internal
 exhibitStringList	spatstat.utils-internal
@@ -158,6 +158,8 @@ simplify.xypolygon	methods.xypolygon
 singlestring	spatstat.utils-internal
 sortunique	spatstat.utils-internal
 spatstat.utils	spatstat.utils-package
+spatstat.utils-deprecated	spatstat.utils-deprecated
+spatstat.utils-internal	spatstat.utils-internal
 spatstatLocator	spatstatLocator
 splat	splat
 startinrange	spatstat.utils-internal
@@ -168,6 +170,7 @@ sympoly	expand.polynom
 taperoff	taperoff
 tapplysum	tapplysum
 termsinformula	termsinformula
+there.can.be.only.one	spatstat.utils-internal
 there.is.no.try	spatstat.utils-internal
 trap.extra.arguments	spatstat.utils-internal
 truncline	spatstat.utils-internal
