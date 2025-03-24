@@ -214,3 +214,56 @@ def run_scrublet(adata, batch_key="Starting_well", doublet_threshold=0.25):
     filtered_adata = adata[adata.obs["predicted_doublet"] == False].copy()
     
     return filtered_adata
+
+def preprocess_data(adata, batch_key="Sample_ID", n_top_genes=2000):
+    """
+    Preprocess an AnnData object by normalizing, logarithmizing, identifying highly variable genes,
+    and performing PCA.
+
+    Parameters:
+    adata (AnnData): The AnnData object to preprocess.
+    batch_key (str): The key in `adata.obs` to use for batch correction (default: "Sample_ID").
+    n_top_genes (int): Number of highly variable genes to select (default: 2000).
+
+    Returns:
+    AnnData: The preprocessed AnnData object.
+    """
+
+    # Set plot parameters
+    sc.set_figure_params(frameon=False, fontsize=12)
+
+    # Save raw count data
+    adata.layers["counts"] = adata.X.copy()
+
+    # Normalize to median total counts
+    sc.pp.normalize_total(adata)
+
+    # Logarithmize the data
+    sc.pp.log1p(adata)
+
+    # Ensure the batch_key column is categorical
+    if batch_key in adata.obs and not isinstance(adata.obs[batch_key].dtype, pd.CategoricalDtype):
+        adata.obs[batch_key] = adata.obs[batch_key].astype("category")
+
+    # Identify highly variable genes
+    sc.pp.highly_variable_genes(adata, n_top_genes=n_top_genes, batch_key=batch_key)
+
+    # Plot highly variable genes without displaying it
+    sc.pl.highly_variable_genes(adata, )
+    
+    # Perform PCA
+    sc.tl.pca(adata)
+
+    # Plot PCA variance ratio
+    sc.pl.pca_variance_ratio(adata, n_pcs=50, log=True)
+
+    # Plot PCA with specific dimensions and colors
+    sc.pl.pca(
+        adata,
+        color=["Sample_ID", "Sample_ID", "percent_mt", "percent_mt"],
+        dimensions=[(0, 1), (2, 3), (0, 1), (2, 3)],
+        ncols=2,
+        size=2,
+    )
+
+    return adata
