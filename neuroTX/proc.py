@@ -267,3 +267,27 @@ def preprocess_data(adata, batch_key="Sample_ID", n_top_genes=2000):
     )
 
     return adata
+
+def assign_confidence_class(
+    adata,
+    confidence_level: float
+):
+    """
+    Adds a new column to adata.obs indicating class assignment with a given confidence threshold.
+    
+    Parameters:
+        adata (AnnData): The annotated data object with 'class_name' and 'class_bootstrapping_probability' columns.
+        confidence_level (float): Confidence threshold between 0 and 1.
+    
+    Returns:
+        None: The function modifies adata.obs in place.
+    """
+    if not (0 <= confidence_level <= 1):
+        raise ValueError("confidence_level must be between 0 and 1.")
+    
+    column_name = f"class_nameHC{confidence_level}"
+    
+    adata.obs[column_name] = adata.obs.apply(
+        lambda row: row["class_name"] if row["class_bootstrapping_probability"] >= confidence_level else "Unmapped",
+        axis=1
+    )
