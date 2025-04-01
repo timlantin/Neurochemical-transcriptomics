@@ -1,3 +1,18 @@
+import scanpy as sc
+import os
+
+hostname = os.uname().nodename
+
+if hostname == "BetaDroid":
+    data_file = "/mnt/a/local_seq_data/20241006_AV100007_CSQW002_CSQW003_combined/processed_neurochemical_transcriptomics/out/preproc_adata.h5ad"
+elif "notinventedhere" in hostname:
+    data_file = "/Users/timothylantin/Desktop/scripts/lc_stim_full/preproc_adata.h5ad"
+else:
+    data_file = "FILEPATH"  # Fallback path
+
+
+def load_adata():
+    return sc.read_h5ad(data_file)
 
 
 # FIGURE 1E: COMPOSITION OF RECOVERED NUCLEI BY CLASS, INCLUDING UNMAPPED
@@ -160,6 +175,7 @@ def region_composition(
 
     plt.tight_layout()
     plt.tick_params(axis='y', labelleft=True)
+    plt.savefig("manuscript_1f_individual.svg")
     plt.show()
 
     return nuclei_df
@@ -263,6 +279,7 @@ def region_composition_all_labels(
 
     plt.tight_layout()
     plt.tick_params(axis='y', labelleft=True)
+    plt.savefig("manuscript_1f_all.svg")
     plt.show()
 
     return nuclei_df
@@ -270,7 +287,7 @@ def region_composition_all_labels(
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# FIGURE 1G: COMPOSTION OF RECOVERED NUCLEI BY NEUROTRANSMITTER
+# FIGURE 1G: COMPOSITION OF RECOVERED NUCLEI BY NEUROTRANSMITTER
 
 def neurotransmitter_composition(
     adata,
@@ -335,3 +352,1494 @@ def neurotransmitter_composition(
         'Average_Percentage': avg_class_percentage.values,
         'Std_Dev': std_class_percentage.values
     })
+
+# FIGURE 2A-1: UMIS AND FEATURES BY SAMPLES
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+def umi_feature_sample(adata, umi_min=1000, umi_max=30000):
+    """
+    Plots violin plots for total_UMIs and nFeature_RNA by Sample_ID,
+    filtered by UMI thresholds.
+    
+    Parameters:
+    - adata: AnnData object
+    - umi_min: minimum total_UMIs for filtering
+    - umi_max: maximum total_UMIs for filtering
+    """
+    # Set global font sizes
+    plt.rcParams.update({
+        'font.size': 8,
+        'axes.titlesize': 16,
+        'axes.labelsize': 26,
+        'xtick.labelsize': 24,
+        'ytick.labelsize': 24,
+        'legend.fontsize': 8,
+        'legend.title_fontsize': 8
+    })
+
+    # Filter the data
+    filtered_adata = adata[(adata.obs['total_UMIs'] >= umi_min) & (adata.obs['total_UMIs'] <= umi_max)]
+
+    # Plot total_UMIs
+    plt.figure(figsize=(12, 6))
+    sns.violinplot(
+        x='Sample_ID', y='total_UMIs',
+        data=filtered_adata.obs,
+        hue=None, inner=None, dodge=False,
+        bw=0.1, width=0.5, palette='Spectral'
+    )
+    sns.stripplot(
+        x='Sample_ID', y='total_UMIs',
+        data=filtered_adata.obs,
+        color='black', dodge=True,
+        jitter=0.4, size=0, alpha=0.6
+    )
+    plt.xticks(rotation=45, ha='right')
+    plt.yscale("log")
+    plt.ylim(100, 35000)
+    plt.tight_layout()
+    plt.savefig("manuscript_2a_umi_sample.svg", format="svg")
+    plt.show()
+
+    # Plot nFeature_RNA
+    plt.figure(figsize=(12, 6))
+    sns.violinplot(
+        x='Sample_ID', y='nFeature_RNA',
+        data=filtered_adata.obs,
+        hue=None, inner=None, dodge=False,
+        palette='Spectral', bw=0.1
+    )
+    sns.stripplot(
+        x='Sample_ID', y='nFeature_RNA',
+        data=filtered_adata.obs,
+        color='black', dodge=True,
+        jitter=0.4, size=0, alpha=0.6
+    )
+    plt.xticks(rotation=45, ha='right')
+    plt.yscale("log")
+    plt.ylim(100, 10000)
+    plt.tight_layout()
+    plt.savefig("manuscript_2a_feature_sample.svg", format="svg")
+    plt.show()
+
+# FIGURE 2A-2: UMIS AND FEATURES BY TREATMENT
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+def umi_feature_treatment(adata, umi_min=1000, umi_max=30000):
+    """
+    Plots violin plots for total_UMIs and nFeature_RNA by Treatment,
+    filtered by UMI thresholds.
+
+    Parameters:
+    - adata: AnnData object
+    - umi_min: minimum total_UMIs for filtering
+    - umi_max: maximum total_UMIs for filtering
+    """
+
+    # Treatment color map
+    treatment_colors = {
+    'RL-LC-Gi-DREADD+CNO': 'indianred',
+    'RL-LC-Gi-DREADD+Saline': 'gray',
+    'RL-LC-Gq-DREADD+CNO': 'green',
+    'RL-LC-Gq-DREADD+Saline': 'gray',
+    'RL-LC-PBS+Saline': 'gray'
+    }
+
+    # Filter the data
+    filtered_adata = adata[
+        (adata.obs['total_UMIs'] >= umi_min) &
+        (adata.obs['total_UMIs'] <= umi_max)
+    ]
+
+    # Plot total_UMIs
+    plt.figure(figsize=(12, 6))
+    sns.violinplot(
+        x='Treatment', y='total_UMIs',
+        data=filtered_adata.obs,
+        hue='Treatment', inner=None, dodge=False,
+        palette=treatment_colors, bw=0.1, width=0.5
+    )
+    sns.stripplot(
+        x='Treatment', y='total_UMIs',
+        data=filtered_adata.obs,
+        color='black', dodge=True, jitter=0.4, size=0, alpha=0.6
+    )
+
+    plt.xticks(rotation=45, ha='right')
+    plt.yscale("log")
+    plt.ylim(100, 35000)
+    plt.tight_layout()
+    plt.savefig("manuscript_2a_umi_treatment.svg", format="svg")
+    plt.show()
+
+    # Plot nFeature_RNA
+    plt.figure(figsize=(12, 6))
+    sns.violinplot(
+        x='Treatment', y='nFeature_RNA',
+        data=filtered_adata.obs,
+        hue='Treatment', inner=None, dodge=False,
+        palette=treatment_colors, bw=0.1
+    )
+    sns.stripplot(
+        x='Treatment', y='nFeature_RNA',
+        data=filtered_adata.obs,
+        color='black', dodge=True, jitter=0.4, size=0, alpha=0.6
+    )
+
+    plt.xticks(rotation=45, ha='right')
+    plt.yscale("log")
+    plt.ylim(100, 10000)
+    plt.tight_layout()
+    plt.savefig("manuscript_2a_feature_treatment.svg", format="svg")
+    plt.show()
+
+# FIGURE 2A-3: UMIS AND FEATURES BY CLASS
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+def umi_feature_class(
+    adata,
+    umi_min=1000,
+    umi_max=30000,
+    class_col='class_name',
+    color_col='class_color'
+):
+    """
+    Plots violin plots for total_UMIs and nFeature_RNA by class,
+    using color mappings defined in the color_col.
+
+    Parameters:
+    - adata: AnnData object
+    - umi_min: Minimum total_UMIs to include
+    - umi_max: Maximum total_UMIs to include
+    - class_col: Column name in `obs` with class/category labels
+    - color_col: Column name in `obs` with color codes for each class
+    """
+
+    # Filter the data
+    filtered_adata = adata[
+        (adata.obs['total_UMIs'] >= umi_min) &
+        (adata.obs['total_UMIs'] <= umi_max)
+    ]
+
+    # Build color palette from color_col
+    class_colors = filtered_adata.obs.groupby(class_col)[color_col].first().to_dict()
+
+    # Plot total_UMIs
+    plt.figure(figsize=(24, 6))
+    sns.violinplot(
+        x=class_col, y='total_UMIs',
+        data=filtered_adata.obs,
+        hue=None, inner=None, dodge=False,
+        bw=0.1, width=0.5, palette=class_colors
+    )
+    sns.stripplot(
+        x=class_col, y='total_UMIs',
+        data=filtered_adata.obs,
+        color='black', jitter=0.4, size=0, alpha=0.6
+    )
+
+    plt.xticks(rotation=45, ha='right')
+    plt.yscale("log")
+    plt.ylim(100, 35000)
+    plt.tight_layout()
+    plt.savefig("manuscript_2a_umi_class.svg", format="svg")
+    plt.show()
+
+    # Plot nFeature_RNA
+    plt.figure(figsize=(24, 6))
+    sns.violinplot(
+        x=class_col, y='nFeature_RNA',
+        data=filtered_adata.obs,
+        hue=None, inner=None, dodge=False,
+        bw=0.1, width=0.5, palette=class_colors
+    )
+    sns.stripplot(
+        x=class_col, y='nFeature_RNA',
+        data=filtered_adata.obs,
+        color='black', jitter=0.4, size=0, alpha=0.6
+    )
+
+    plt.xticks(rotation=45, ha='right')
+    plt.yscale("log")
+    plt.ylim(100, 10000)
+    plt.tight_layout()
+    plt.savefig("manuscript_2a_feature_class.svg", format="svg")
+    plt.show()
+
+# FIGURE 2B: GLOBAL PSEUDO BULK DEG ACROSS TREATMENT CONDITIONS
+
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from scipy.stats import ttest_ind
+
+def global_pseudo_bulk_deg(
+    adata,
+    exp_treatment,
+    control_treatments,
+    logfc_threshold=2,
+    pval_threshold=0.05,
+    sample_col='Sample_ID',
+    treatment_col='Treatment'
+):
+    """
+    Performs pseudobulk differential expression between experimental and control treatments
+    and plots a volcano plot.
+
+    Parameters:
+    - adata: AnnData object (assumes raw counts in .X and treatment/sample metadata in .obs)
+    - exp_treatment: label of the experimental treatment group
+    - control_treatments: list of control treatment labels
+    - logfc_threshold: absolute log2 fold change threshold for significance
+    - pval_threshold: p-value threshold for significance
+    - sample_col: name of obs column containing sample IDs
+    - treatment_col: name of obs column containing treatment labels
+    """
+
+    # Pseudobulk aggregation by sample
+    pseudo_bulk = adata.to_df().groupby(adata.obs[sample_col]).sum()
+
+    # Build treatment metadata
+    metadata = adata.obs[[sample_col, treatment_col]].drop_duplicates().set_index(sample_col)
+    meta = metadata.loc[pseudo_bulk.index]
+
+    # Identify experimental and control sample groups
+    group1 = meta[meta[treatment_col] == exp_treatment].index
+    group2 = meta[meta[treatment_col].isin(control_treatments)].index
+
+    print(f"Samples in treatment: {len(group1)}")
+    print(f"Samples in control: {len(group2)}")
+
+    # Subset pseudobulk expression
+    expr1 = pseudo_bulk.loc[group1]
+    expr2 = pseudo_bulk.loc[group2]
+
+    # Differential expression analysis
+    pvals = []
+    logfc = []
+
+    for gene in pseudo_bulk.columns:
+        x = expr1[gene]
+        y = expr2[gene]
+        stat, pval = ttest_ind(x, y, equal_var=False)
+        pvals.append(pval)
+        logfc.append(np.log2((x.mean() + 1e-6) / (y.mean() + 1e-6)))  # avoid log(0)
+
+    volcano_df = pd.DataFrame({
+        'gene': pseudo_bulk.columns,
+        'logFC': logfc,
+        'pval': pvals,
+        '-log10(pval)': -np.log10(pvals),
+        'significant': (np.abs(logfc) > logfc_threshold) & (np.array(pvals) < pval_threshold)
+    })
+
+    # Volcano plot
+    plt.figure(figsize=(10, 6))
+    sns.scatterplot(
+        data=volcano_df,
+        x='logFC',
+        y='-log10(pval)',
+        hue='significant',
+        palette={True: 'red', False: 'gray'},
+        s=10,
+        edgecolor=None,
+        legend=False
+    )
+
+    # Add threshold lines
+    plt.axvline(x=logfc_threshold, linestyle='--', color='black')
+    plt.axvline(x=-logfc_threshold, linestyle='--', color='black')
+    plt.axhline(y=-np.log10(pval_threshold), linestyle='--', color='black')
+
+    plt.title(f"Global DEG: {exp_treatment} vs Controls")
+    plt.xlabel("log2 Fold Change")
+    plt.ylabel("-log10 p-value")
+    plt.tight_layout()
+    plt.savefig("manuscript_2b.svg", format="svg")
+    plt.show()
+
+    return volcano_df
+
+# FIGURE 2C: PSEUDO BULK DEG BETWEEN CLASSES ACROSS TREATMENT CONDITIONS
+
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from scipy.stats import ttest_ind
+
+def pseudo_bulk_deg_class(
+    adata,
+    exp_treatment,
+    control_treatments,
+    sample_col='Sample_ID',
+    class_col='class_name',
+    treatment_col='Treatment',
+    logfc_threshold=2,
+    pval_threshold=0.05
+):
+    """
+    Performs class-wise pseudobulk DEG and generates volcano plots per class.
+
+    Parameters:
+    - adata: AnnData object
+    - exp_treatment: experimental treatment group name
+    - control_treatments: list of control treatment names
+    - sample_col: obs column with sample IDs
+    - class_col: obs column with class labels
+    - treatment_col: obs column with treatment labels
+    - logfc_threshold: minimum absolute log2FC to consider significant
+    - pval_threshold: maximum p-value to consider significant
+
+    Returns:
+    - metadata (DataFrame): Sample_ID and Treatment, indexed by sample_class
+    """
+
+    # Create combined class identifier
+    adata.obs['sample_class'] = adata.obs[sample_col].astype(str) + "_" + adata.obs[class_col].astype(str)
+
+    # Aggregate gene expression by sample_class
+    pseudo_bulk = adata.to_df().groupby(adata.obs['sample_class']).sum()
+
+    # Construct metadata
+    metadata = adata.obs[[sample_col, class_col, treatment_col]].copy()
+    metadata['sample_class'] = metadata[sample_col].astype(str) + "_" + metadata[class_col].astype(str)
+    metadata = metadata.drop_duplicates().set_index('sample_class')
+
+    # Filter metadata to match pseudobulk matrix
+    meta = metadata.loc[pseudo_bulk.index]
+
+    # Identify all unique classes
+    classes = meta[class_col].unique()
+    n_rows = int(np.ceil(len(classes) / 3))
+
+    fig, axes = plt.subplots(n_rows, 3, figsize=(18, 5 * n_rows))
+    axes = axes.flatten()
+
+    for i, cls in enumerate(classes):
+        class_samples = meta[meta[class_col] == cls]
+        group1 = class_samples[class_samples[treatment_col] == exp_treatment].index
+        group2 = class_samples[class_samples[treatment_col].isin(control_treatments)].index
+
+        if len(group1) < 2 or len(group2) < 2:
+            print(f"Skipping {cls} (not enough replicates)")
+            continue
+
+        expr1 = pseudo_bulk.loc[group1]
+        expr2 = pseudo_bulk.loc[group2]
+
+        pvals = []
+        logfc = []
+
+        for gene in pseudo_bulk.columns:
+            x = expr1[gene]
+            y = expr2[gene]
+            stat, pval = ttest_ind(x, y, equal_var=False)
+            pvals.append(pval)
+            logfc.append(np.log2((x.mean() + 1e-6) / (y.mean() + 1e-6)))
+
+        volcano_df = pd.DataFrame({
+            'gene': pseudo_bulk.columns,
+            'logFC': logfc,
+            'pval': pvals,
+            '-log10(pval)': -np.log10(pvals),
+            'significant': (np.abs(logfc) > logfc_threshold) & (np.array(pvals) < pval_threshold)
+        })
+
+        ax = axes[i]
+        sns.scatterplot(
+            data=volcano_df,
+            x='logFC', y='-log10(pval)',
+            hue='significant',
+            palette={True: 'red', False: 'gray'},
+            ax=ax,
+            s=10,
+            edgecolor=None,
+            legend=False
+        )
+
+        ax.axvline(x=logfc_threshold, linestyle='--', color='black')
+        ax.axvline(x=-logfc_threshold, linestyle='--', color='black')
+        ax.axhline(y=-np.log10(pval_threshold), linestyle='--', color='black')
+
+        ax.set_title(cls)
+        ax.set_xlabel("log2 Fold Change")
+        ax.set_ylabel("-log10 p-value")
+
+    # Clean up extra axes
+    for j in range(i + 1, len(axes)):
+        fig.delaxes(axes[j])
+
+    plt.tight_layout()
+    plt.savefig("manuscript_2c_svg", format="svg")
+    plt.show()
+
+    # Return Sample_ID and Treatment metadata
+    return meta[[sample_col, treatment_col]]
+
+# FIGURE 2D: PSEUDO BULK DEG BY NEUROTRANSMITTER ACROSS TREATMENT CONDITIONS
+
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from scipy.stats import ttest_ind
+
+def pseudo_bulk_deg_neurotransmitter(
+    adata,
+    exp_treatment,
+    control_treatments,
+    sample_col='Sample_ID',
+    neurotransmitter_col='neurotransmitter',
+    treatment_col='Treatment',
+    logfc_threshold=2,
+    pval_threshold=0.05
+):
+    """
+    Performs pseudobulk DEG grouped by neurotransmitter class and plots volcano plots.
+
+    Parameters:
+    - adata: AnnData object
+    - exp_treatment: name of experimental treatment group
+    - control_treatments: list of control treatment names
+    - sample_col: column in .obs with sample IDs
+    - neurotransmitter_col: column in .obs with neurotransmitter class
+    - treatment_col: column in .obs with treatment condition
+    - logfc_threshold: threshold for log2 fold change significance
+    - pval_threshold: threshold for p-value significance
+    """
+
+    # Construct combined sample-neurotransmitter ID
+    adata.obs['sample_neurotransmitter'] = (
+        adata.obs[sample_col].astype(str) + "_" +
+        adata.obs[neurotransmitter_col].astype(str)
+    )
+
+    # Pseudobulk aggregation
+    pseudo_bulk = adata.to_df().groupby(adata.obs['sample_neurotransmitter']).sum()
+
+    # Metadata per sample_neurotransmitter
+    metadata = adata.obs[[sample_col, neurotransmitter_col, treatment_col]].copy()
+    metadata['sample_neurotransmitter'] = (
+        metadata[sample_col].astype(str) + "_" + metadata[neurotransmitter_col].astype(str)
+    )
+    metadata = metadata.drop_duplicates().set_index('sample_neurotransmitter')
+    meta = metadata.loc[pseudo_bulk.index]
+
+    # Unique neurotransmitters
+    neurotypes = meta[neurotransmitter_col].unique()
+    n_rows = int(np.ceil(len(neurotypes) / 3))
+
+    fig, axes = plt.subplots(n_rows, 3, figsize=(18, 5 * n_rows))
+    axes = axes.flatten()
+
+    for i, nt in enumerate(neurotypes):
+        nt_samples = meta[meta[neurotransmitter_col] == nt]
+        group1 = nt_samples[nt_samples[treatment_col] == exp_treatment].index
+        group2 = nt_samples[nt_samples[treatment_col].isin(control_treatments)].index
+
+        if len(group1) < 2 or len(group2) < 2:
+            print(f"Skipping {nt} (not enough samples)")
+            continue
+
+        expr1 = pseudo_bulk.loc[group1]
+        expr2 = pseudo_bulk.loc[group2]
+
+        pvals = []
+        logfc = []
+
+        for gene in pseudo_bulk.columns:
+            x = expr1[gene]
+            y = expr2[gene]
+            stat, pval = ttest_ind(x, y, equal_var=False)
+            pvals.append(pval)
+            logfc.append(np.log2((x.mean() + 1e-6) / (y.mean() + 1e-6)))
+
+        volcano_df = pd.DataFrame({
+            'gene': pseudo_bulk.columns,
+            'logFC': logfc,
+            'pval': pvals,
+            '-log10(pval)': -np.log10(pvals),
+            'significant': (np.abs(logfc) > logfc_threshold) & (np.array(pvals) < pval_threshold)
+        })
+
+        ax = axes[i]
+        sns.scatterplot(
+            data=volcano_df,
+            x='logFC',
+            y='-log10(pval)',
+            hue='significant',
+            palette={True: 'red', False: 'gray'},
+            ax=ax,
+            s=10,
+            edgecolor=None,
+            legend=False
+        )
+
+        ax.axvline(x=logfc_threshold, linestyle='--', color='black')
+        ax.axvline(x=-logfc_threshold, linestyle='--', color='black')
+        ax.axhline(y=-np.log10(pval_threshold), linestyle='--', color='black')
+
+        ax.set_title(nt)
+        ax.set_xlabel("log2 Fold Change")
+        ax.set_ylabel("-log10 p-value")
+
+    for j in range(i + 1, len(axes)):
+        fig.delaxes(axes[j])
+
+    plt.tight_layout()
+    plt.savefig("manuscript_2d.svg", format="svg")
+    plt.show()
+
+    return meta[[sample_col, neurotransmitter_col, treatment_col]]
+
+# FIGURE 2E: DEG SUMMARY BY CLASS
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import scanpy as sc
+
+def deg_class_summary(
+    adata,
+    exp_treatment,
+    control_treatments,
+    class_col='class_nameHC0.99',
+    treatment_col='Treatment',
+    color_col='class_color',
+    logfc_threshold=2,
+    pval_threshold=0.05,
+    confidence_label='Unmapped'
+):
+    """
+    Count differentially expressed genes by class with Scanpy's rank_genes_groups and plot a bar chart.
+
+    Parameters:
+    - adata: AnnData object with preprocessed data
+    - exp_treatment: string, name of the experimental treatment
+    - control_treatments: list of strings, names of control treatments
+    - class_col: obs column name with high-confidence class labels
+    - treatment_col: obs column name with treatment info
+    - color_col: obs column with class colors
+    - logfc_threshold: absolute log2 fold change threshold
+    - pval_threshold: adjusted p-value threshold
+    - confidence_label: string label to exclude low-confidence cells (e.g. "Unmapped")
+
+    Returns:
+    - deg_counts_df: DataFrame with DEG counts and processing status per class
+    """
+
+    results = []
+
+    for subclass in adata.obs[class_col].unique():
+        if subclass == confidence_label:
+            continue
+
+        adata_subclass = adata[adata.obs[class_col] == subclass]
+
+        adata_subset = adata_subclass[adata_subclass.obs[treatment_col].isin(
+            [exp_treatment] + control_treatments
+        )]
+
+        treatment_counts = adata_subset.obs[treatment_col].value_counts()
+
+        if treatment_counts.get(exp_treatment, 0) < 2:
+            results.append({
+                class_col: subclass,
+                'DEG_count': 0,
+                'status': 'Not enough samples in exp group'
+            })
+            continue
+
+        if sum([treatment_counts.get(t, 0) for t in control_treatments]) < 2:
+            results.append({
+                class_col: subclass,
+                'DEG_count': 0,
+                'status': 'Not enough samples in controls'
+            })
+            continue
+
+        try:
+            # Collapse treatment labels
+            adata_subset.obs['Treatment_collapsed'] = adata_subset.obs[treatment_col].replace(
+                {t: 'Control' for t in control_treatments}
+            ).astype(str)
+
+            sc.tl.rank_genes_groups(
+                adata_subset,
+                groupby='Treatment_collapsed',
+                groups=[exp_treatment],
+                reference='Control',
+                method='t-test'
+            )
+
+            de_results = pd.DataFrame({
+                'gene': adata_subset.uns['rank_genes_groups']['names'][exp_treatment],
+                'logfoldchanges': adata_subset.uns['rank_genes_groups']['logfoldchanges'][exp_treatment],
+                'pvals_adj': adata_subset.uns['rank_genes_groups']['pvals_adj'][exp_treatment]
+            })
+
+            significant_genes = de_results[
+                (abs(de_results['logfoldchanges']) > logfc_threshold) &
+                (de_results['pvals_adj'] < pval_threshold)
+            ]
+
+            results.append({
+                class_col: subclass,
+                'DEG_count': len(significant_genes),
+                'status': 'Processed successfully'
+            })
+
+        except Exception as e:
+            results.append({
+                class_col: subclass,
+                'DEG_count': 0,
+                'status': f'Error: {str(e)}'
+            })
+
+    # Results DataFrame
+    deg_counts_df = pd.DataFrame(results)
+    deg_counts_df = deg_counts_df[deg_counts_df[class_col] != confidence_label]
+    deg_counts_df = deg_counts_df.sort_values(class_col)
+
+    # Match class colors
+    class_colors = adata.obs.groupby(class_col)[color_col].first().reindex(deg_counts_df[class_col])
+
+    # Plot
+    plt.figure(figsize=(12, 6))
+    plt.bar(deg_counts_df[class_col], deg_counts_df['DEG_count'], color=class_colors)
+
+    plt.title(f'({exp_treatment} vs Controls)')
+    plt.ylim(0, 200)
+    plt.xticks(rotation=90)
+    plt.tight_layout()
+    plt.savefig("manuscript_2e_deg.svg", format="svg")
+    plt.show()
+
+    return deg_counts_df
+
+# FIGURE 2E-2: PROPORTION OF MAJOR BRAIN REGIONS BY CLASS
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+def region_proportion_class(
+    adata,
+    class_col='class_nameHC0.99',
+    region_col='region_of_interest_name',
+    region_color_col='region_of_interest_color',
+    exclude_class='Unmapped'
+):
+    """
+    Plots a stacked bar chart showing the proportion of nuclei from each brain region,
+    grouped by cell class.
+
+    Parameters:
+    - adata: AnnData object
+    - class_col: column in .obs with cell class labels
+    - region_col: column in .obs with brain region labels
+    - region_color_col: column in .obs with region-specific color codes
+    - exclude_class: class label to exclude (e.g. "low_conf")
+    - output_filename: filename to save the figure (SVG)
+
+    Returns:
+    - pivoted DataFrame of normalized region proportions by class
+    """
+
+    # Count nuclei by class and region
+    nuclei_counts = (
+        adata.obs.groupby([class_col, region_col])
+        .size()
+        .reset_index(name='Nuclei_Count')
+    )
+
+    # Remove excluded classes and missing regions
+    nuclei_counts = nuclei_counts[
+        (nuclei_counts[class_col] != exclude_class) &
+        (~nuclei_counts[region_col].isna())
+    ]
+
+    # Ensure all class-region combinations are present
+    all_classes = adata.obs[class_col].unique()
+    all_regions = adata.obs[region_col].unique()
+    all_combinations = pd.MultiIndex.from_product(
+        [all_classes, all_regions],
+        names=[class_col, region_col]
+    )
+
+    nuclei_counts = (
+        nuclei_counts
+        .set_index([class_col, region_col])
+        .reindex(all_combinations, fill_value=0)
+        .reset_index()
+    )
+
+    # Pivot and normalize to get region proportions by class
+    pivoted = nuclei_counts.pivot(index=class_col, columns=region_col, values='Nuclei_Count').fillna(0)
+    pivoted_normalized = pivoted.div(pivoted.sum(axis=1), axis=0).fillna(0)
+
+    # Filter out excluded class and NaN columns
+    pivoted_normalized = pivoted_normalized.loc[pivoted_normalized.index != exclude_class]
+    pivoted_normalized = pivoted_normalized.drop(columns=[col for col in pivoted_normalized.columns if pd.isna(col)], errors='ignore')
+
+    # Prepare region colors
+    region_colors_df = adata.obs[[region_col, region_color_col]].drop_duplicates().set_index(region_col)
+    region_colors = region_colors_df[region_color_col].astype(str).reindex(pivoted.columns).fillna('#CCCCCC')
+
+    # Plot stacked bar chart
+    plt.figure(figsize=(12, 2))
+    bottom = np.zeros(len(pivoted_normalized))
+
+    for region in pivoted_normalized.columns:
+        plt.bar(
+            pivoted_normalized.index,
+            pivoted_normalized[region],
+            bottom=bottom,
+            label=region,
+            color=region_colors.get(region, 'gray')
+        )
+        bottom += pivoted_normalized[region].values
+
+    plt.xticks(rotation=90)
+    plt.ylabel('Brain Region')
+    plt.tick_params(axis='x', labelbottom=True)
+    plt.tick_params(axis='y', labelleft=False)
+    plt.legend(
+        bbox_to_anchor=(1.05, 1),
+        loc='upper left',
+        fontsize='small',
+        title='Region of Interest'
+    )
+    plt.tight_layout()
+    plt.savefig('manuscript_2e_region_prop.svg', format="svg")
+    plt.show()
+
+    return pivoted_normalized
+
+# FIGURE 2E-3: PROPORTION OF NUCLEI ACROSS TREATMENT CONDITIONS BY CLASS
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def treatment_proportion_class(
+    adata,
+    exp_treatment,
+    control_treatments,
+    class_col='class_nameHC0.99',
+    treatment_col='Treatment',
+    deg_classes=None,
+    exp_color='green'
+):
+    """
+    Plots the proportion of nuclei by class for exp vs control treatments.
+
+    Parameters:
+    - adata: AnnData object
+    - exp_treatment: string, experimental treatment
+    - control_treatments: list of control treatment strings
+    - class_col: obs column with class labels
+    - treatment_col: obs column with treatment info
+    - deg_classes: ordered list of classes to restrict and order plot (e.g., from DEG)
+    - exp_color: bar color for experimental treatment
+    - output_filename: filename for saved figure (SVG)
+
+    Returns:
+    - pivoted_counts: DataFrame with normalized class proportions
+    """
+
+    adata.obs['Treatment_collapsed'] = adata.obs[treatment_col].replace(
+        {t: 'Control' for t in control_treatments}
+    ).astype(str)
+
+    counts = (
+        adata.obs.groupby([class_col, 'Treatment_collapsed'])
+        .size()
+        .reset_index(name='Nuclei_Count')
+    )
+
+    pivoted = counts.pivot(index=class_col, columns='Treatment_collapsed', values='Nuclei_Count').fillna(0)
+
+    for col in [exp_treatment, 'Control']:
+        if col not in pivoted.columns:
+            pivoted[col] = 0
+
+    totals = pivoted[[exp_treatment, 'Control']].sum()
+    pivoted['Exp_Normalized'] = pivoted[exp_treatment] / totals[exp_treatment]
+    pivoted['Control_Normalized'] = pivoted['Control'] / totals['Control']
+
+    total_norm = pivoted['Exp_Normalized'] + pivoted['Control_Normalized']
+    pivoted['Exp_Proportion'] = pivoted['Exp_Normalized'] / total_norm
+    pivoted['Control_Proportion'] = pivoted['Control_Normalized'] / total_norm
+    pivoted[['Exp_Proportion', 'Control_Proportion']] = pivoted[['Exp_Proportion', 'Control_Proportion']].fillna(0)
+
+    if deg_classes is not None:
+        pivoted = pivoted.loc[pivoted.index.isin(deg_classes)].reindex(deg_classes)
+
+    plt.figure(figsize=(12, 4))
+    plt.bar(pivoted.index, pivoted['Exp_Proportion'], label=exp_treatment, color=exp_color)
+    plt.bar(pivoted.index, pivoted['Control_Proportion'],
+            bottom=pivoted['Exp_Proportion'], label='All Saline Controls', color='gray')
+
+    plt.xticks(rotation=90)
+    plt.xlabel('Class')
+    plt.ylabel('Proportion')
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig("manuscript_2e_treatment_prop", format='svg')
+    plt.show()
+
+    return pivoted
+
+
+# FIGURE 2F-1: DEG SUMMARY BY NEUROTRANSMITTER
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import ttest_ind
+
+def deg_neurotransmitter_summary(
+    adata,
+    exp_treatment,
+    control_treatments,
+    sample_col='Sample_ID',
+    neurotransmitter_col='neurotransmitter',
+    treatment_col='Treatment',
+    color_col='neurotransmitter_color',
+    logfc_threshold=2,
+    pval_threshold=0.05,
+):
+    """
+    Pseudobulk DEG analysis by neurotransmitter group and barplot of DEG counts.
+
+    Parameters:
+    - adata: AnnData object
+    - exp_treatment: name of experimental treatment
+    - control_treatments: list of control treatment names
+    - sample_col: column in .obs with sample identifiers
+    - neurotransmitter_col: column in .obs with neurotransmitter label
+    - treatment_col: column in .obs with treatment labels
+    - color_col: column in .obs with color per neurotransmitter
+    - logfc_threshold: absolute log2FC threshold for DEG significance
+    - pval_threshold: p-value threshold for DEG significance
+    - output_filename: name of SVG file to save plot
+
+    Returns:
+    - deg_df: DataFrame with DEG counts per neurotransmitter
+    """
+
+    # Create unique sample_neurotransmitter ID
+    adata.obs['sample_neurotransmitter'] = (
+        adata.obs[sample_col].astype(str) + "_" +
+        adata.obs[neurotransmitter_col].astype(str)
+    )
+
+    # Pseudobulk matrix
+    pseudo_bulk = adata.to_df().groupby(adata.obs['sample_neurotransmitter']).sum()
+
+    # Metadata setup
+    metadata = adata.obs[[sample_col, neurotransmitter_col, treatment_col]].copy()
+    metadata['sample_neurotransmitter'] = (
+        metadata[sample_col].astype(str) + "_" + metadata[neurotransmitter_col].astype(str)
+    )
+    metadata = metadata.drop_duplicates().set_index('sample_neurotransmitter')
+    meta = metadata.loc[pseudo_bulk.index]
+
+    neurotypes = sorted(meta[neurotransmitter_col].dropna().unique())
+    deg_counts = []
+
+    for nt in neurotypes:
+        nt_samples = meta[meta[neurotransmitter_col] == nt]
+        group1 = nt_samples[nt_samples[treatment_col] == exp_treatment].index
+        group2 = nt_samples[nt_samples[treatment_col].isin(control_treatments)].index
+
+        if len(group1) < 2 or len(group2) < 2:
+            print(f"Skipping {nt} (not enough replicates)")
+            deg_counts.append({'neurotransmitter': nt, 'n_DEGs': 0})
+            continue
+
+        expr1 = pseudo_bulk.loc[group1]
+        expr2 = pseudo_bulk.loc[group2]
+
+        pvals = []
+        logfc = []
+
+        for gene in pseudo_bulk.columns:
+            x = expr1[gene]
+            y = expr2[gene]
+            stat, pval = ttest_ind(x, y, equal_var=False)
+            pvals.append(pval)
+            logfc.append(np.log2((x.mean() + 1e-6) / (y.mean() + 1e-6)))
+
+        volcano_df = pd.DataFrame({
+            'gene': pseudo_bulk.columns,
+            'logFC': logfc,
+            'pval': pvals
+        })
+
+        volcano_df['significant'] = (
+            (np.abs(volcano_df['logFC']) > logfc_threshold) &
+            (volcano_df['pval'] < pval_threshold)
+        )
+
+        deg_counts.append({
+            'neurotransmitter': nt,
+            'n_DEGs': volcano_df['significant'].sum()
+        })
+
+    # Create DEG summary table
+    deg_df = pd.DataFrame(deg_counts)
+
+    # Add color mapping
+    color_map = (
+        adata.obs[[neurotransmitter_col, color_col]]
+        .drop_duplicates()
+        .set_index(neurotransmitter_col)[color_col]
+        .astype(str)
+        .to_dict()
+    )
+    deg_df['color'] = deg_df['neurotransmitter'].map(color_map).fillna('gray')
+
+    # Sort and plot
+    deg_df = deg_df.sort_values('neurotransmitter', ascending=True)
+
+    plt.figure(figsize=(10, 6))
+    plt.bar(deg_df['neurotransmitter'], deg_df['n_DEGs'], color=deg_df['color'])
+
+    plt.xlabel('Neurotransmitter Type')
+    plt.ylabel('Number of DEGs')
+    plt.title('Number of Differentially Expressed Genes by Neurotransmitter\n(Gq-DREADD+CNO vs Saline)')
+    plt.xticks(rotation=45, ha='right')
+    plt.tight_layout()
+    plt.savefig("manuscript_2f_deg.svg", format="svg")
+    plt.show()
+
+    return deg_df
+
+# FIGURE 2F-2: PROPORTION OF MAJOR BRAIN REGIONS BY NEUROTRANSMITTER
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+def region_proportion_neurotransmitter(
+    adata,
+    neurotransmitter_col='neurotransmitter',
+    region_col='region_of_interest_name',
+    region_color_col='region_of_interest_color'
+):
+    """
+    Plots the proportion of brain regions per neurotransmitter as a stacked bar chart.
+
+    Parameters:
+    - adata: AnnData object
+    - neurotransmitter_col: obs column with neurotransmitter labels
+    - region_col: obs column with region of interest names
+    - region_color_col: obs column with region-specific colors
+    - output_filename: string, file name for saving SVG figure
+
+    Returns:
+    - pivoted_counts_region_normalized: DataFrame of normalized proportions
+    """
+
+    # Count nuclei by neurotransmitter and region
+    nuclei_counts = (
+        adata.obs.groupby([neurotransmitter_col, region_col])
+        .size()
+        .reset_index(name='Nuclei_Count')
+    )
+
+    # Remove missing values
+    nuclei_counts = nuclei_counts[
+        ~nuclei_counts[region_col].isna() & ~nuclei_counts[neurotransmitter_col].isna()
+    ]
+
+    # Fill missing NT-region combos with 0
+    all_nts = adata.obs[neurotransmitter_col].dropna().unique()
+    all_regions = adata.obs[region_col].dropna().unique()
+    all_combinations = pd.MultiIndex.from_product(
+        [all_nts, all_regions],
+        names=[neurotransmitter_col, region_col]
+    )
+
+    nuclei_counts = (
+        nuclei_counts
+        .set_index([neurotransmitter_col, region_col])
+        .reindex(all_combinations, fill_value=0)
+        .reset_index()
+    )
+
+    # Pivot to have regions as columns
+    pivoted = nuclei_counts.pivot(
+        index=neurotransmitter_col, columns=region_col, values='Nuclei_Count'
+    ).fillna(0)
+
+    # Normalize across rows
+    pivoted_normalized = pivoted.div(pivoted.sum(axis=1), axis=0).fillna(0)
+
+    # Create color map for regions
+    region_colors_df = (
+        adata.obs[[region_col, region_color_col]]
+        .drop_duplicates()
+        .set_index(region_col)
+    )
+
+    if pd.api.types.is_categorical_dtype(region_colors_df[region_color_col]):
+        region_colors_df[region_color_col] = region_colors_df[region_color_col].cat.add_categories('gray')
+
+    region_colors = region_colors_df[region_color_col].astype(str).reindex(pivoted.columns).fillna('gray')
+
+    # Plot
+    plt.figure(figsize=(12, 2.5))
+    bottom_values = np.zeros(len(pivoted_normalized))
+
+    for region_name in pivoted_normalized.columns:
+        plt.bar(
+            pivoted_normalized.index,
+            pivoted_normalized[region_name],
+            bottom=bottom_values,
+            label=region_name,
+            color=region_colors.get(region_name, 'gray')
+        )
+        bottom_values += pivoted_normalized[region_name].values
+
+    plt.xticks(rotation=90)
+    plt.ylabel('Brain Region Proportion')
+    plt.tick_params(axis='x', labelbottom=True)
+    plt.tick_params(axis='y', labelleft=False)
+    plt.legend(
+        bbox_to_anchor=(1.05, 1),
+        loc='upper left',
+        fontsize='small',
+        title='Region of Interest'
+    )
+    plt.tight_layout()
+    plt.savefig("manuscript_2f_region_prop.svg", format='svg')
+    plt.show()
+
+    return pivoted_normalized
+
+# FIGURE 2F-3: PROPORTION OF NUCLEI ACROSS TREATMENT CONDITIONS BY NEUROTRANSMITTER
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def treatment_proportion_neurotransmitter(
+    adata,
+    exp_treatment,
+    control_treatments,
+    neurotransmitter_col='neurotransmitter',
+    treatment_col='Treatment',
+    exp_color='green'
+):
+    """
+    Plots the proportion of nuclei from experimental vs control groups per neurotransmitter.
+
+    Parameters:
+    - adata: AnnData object
+    - exp_treatment: name of experimental treatment
+    - control_treatments: list of control treatment names
+    - neurotransmitter_col: obs column with neurotransmitter info
+    - treatment_col: obs column with treatment info
+    - exp_color: color for the experimental bar
+    - output_filename: name of file to save plot
+
+    Returns:
+    - pivoted: DataFrame with normalized proportions
+    """
+
+    # Count nuclei grouped by neurotransmitter and treatment
+    counts = (
+        adata.obs.groupby([neurotransmitter_col, treatment_col])
+        .size()
+        .reset_index(name='Nuclei_Count')
+    )
+
+    # Pivot into wide format
+    pivoted = counts.pivot(index=neurotransmitter_col, columns=treatment_col, values='Nuclei_Count').fillna(0)
+
+    # Add aggregate columns
+    pivoted['Exp'] = pivoted.get(exp_treatment, 0)
+    pivoted['Control'] = pivoted[control_treatments].sum(axis=1)
+
+    # Normalize across all NTs
+    total_exp = pivoted['Exp'].sum()
+    total_control = pivoted['Control'].sum()
+
+    pivoted['Exp_Normalized'] = pivoted['Exp'] / total_exp
+    pivoted['Control_Normalized'] = pivoted['Control'] / total_control
+
+    # Normalize within each neurotransmitter group
+    total = pivoted['Exp_Normalized'] + pivoted['Control_Normalized']
+    pivoted['Exp_proportion'] = pivoted['Exp_Normalized'] / total
+    pivoted['Control_proportion'] = pivoted['Control_Normalized'] / total
+
+    # Fill missing values
+    pivoted[['Exp_proportion', 'Control_proportion']] = pivoted[
+        ['Exp_proportion', 'Control_proportion']
+    ].fillna(0)
+
+    # Sort by neurotransmitter
+    pivoted = pivoted.sort_index()
+
+    # Plot
+    plt.figure(figsize=(12, 4))
+    plt.bar(
+        pivoted.index,
+        pivoted['Exp_proportion'],
+        label=exp_treatment,
+        color=exp_color
+    )
+    plt.bar(
+        pivoted.index,
+        pivoted['Control_proportion'],
+        bottom=pivoted['Exp_proportion'],
+        label='Controls (All Saline)',
+        color='gray'
+    )
+
+    plt.xticks(rotation=90)
+    plt.xlabel('Neurotransmitter')
+    plt.ylabel('Proportion')
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig("manuscript_2f_treatment_neurotransmitter", format="svg")
+    plt.show()
+
+    return pivoted
+
+# FIGURE 3A: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION BY CLASS
+
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import seaborn as sns
+import pandas as pd
+import numpy as np
+
+def gene_expression_class(adata, gene_names, selected_classes):
+    """
+    Generates violin plots of gene expression for multiple genes across specified class names,
+    with jittered data points overlaid, sharing the x-axis but having separate y-axes.
+    The width of the violins is proportional to the number of observations.
+
+    Parameters:
+    - adata: AnnData object
+    - gene_names: list of gene names to plot
+    - selected_classes: list of class names to include in the plot
+    """
+    fig, axes = plt.subplots(len(gene_names), 1, figsize=(24, 2 * len(gene_names)), sharex=True)
+    
+    if not isinstance(gene_names, list):
+        raise ValueError("gene_names must be a list of gene names.")
+    
+    if 'class_color' not in adata.obs.columns:
+        raise ValueError("adata.obs must contain a 'class_color' column.")
+    
+    # Build class-to-color mapping
+    class_color_df = adata.obs[['class_name', 'class_color']].drop_duplicates()
+    class_to_color = dict(zip(class_color_df['class_name'], class_color_df['class_color']))
+    palette = {cls: class_to_color.get(cls, '#333333') for cls in selected_classes}
+
+    for i, gene_name in enumerate(gene_names):
+        if gene_name not in adata.var_names:
+            raise ValueError(f"Gene '{gene_name}' not found in the dataset.")
+        
+        # Extract gene expression
+        gene_expression = adata[:, gene_name].X
+        if isinstance(gene_expression, np.ndarray):
+            gene_expression = gene_expression.flatten()
+        else:
+            gene_expression = gene_expression.toarray().flatten()
+        
+        plot_data1 = pd.DataFrame({
+            "Gene_Expression": gene_expression,
+            "Class_Name": adata.obs["class_name"].values
+        })
+
+        plot_data1 = plot_data1[(plot_data1["Class_Name"].isin(selected_classes)) & (plot_data1["Gene_Expression"] > 0)]
+        
+        class_counts = plot_data1["Class_Name"].value_counts()
+        min_count = class_counts.min() if not class_counts.empty else 1
+        widths = class_counts / min_count  # Unused, could be implemented for violin width scaling
+
+        ax = axes[i] if len(gene_names) > 1 else axes
+        sns.violinplot(
+            x="Class_Name", y="Gene_Expression", data=plot_data1,
+            order=selected_classes, inner=None, common_norm=True,
+            density_norm="width", bw_adjust=1, palette=palette, ax=ax
+        )
+        sns.stripplot(
+            x="Class_Name", y="Gene_Expression", data=plot_data1,
+            order=selected_classes, color="black", size=0,
+            jitter=True, alpha=0.6, ax=ax
+        )
+
+        ax.set_ylabel(f"{gene_name}")
+        ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
+        ax.set_ylim(0, 2)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=2))
+    
+    plt.xticks(rotation=45, ha='right')
+    plt.savefig("manuscript_3a.svg", format="svg")
+    plt.show()
+
+# FIGURE 3B: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION BY MAJOR BRAIN REGION
+
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import seaborn as sns
+import pandas as pd
+import numpy as np
+
+def gene_expression_region(adata, gene_names, selected_regions):
+    """
+    Generates violin plots of gene expression for multiple genes across specified brain regions,
+    with jittered data points overlaid. The violins share the x-axis but have separate y-axes.
+    Violin colors are mapped to region-specific colors from adata.obs['region_of_interest_color'].
+    
+    Parameters:
+    - adata (AnnData): The single-cell RNA-seq data.
+    - gene_names (list): List of genes to plot.
+    - selected_regions (list): List of brain region acronyms to include in the plot.
+    """
+    
+    fig, axes = plt.subplots(len(gene_names), 1, figsize=(24, 2 * len(gene_names)), sharex=True)
+
+    if not isinstance(gene_names, list):
+        raise ValueError("gene_names must be a list of gene names.")
+    
+    if 'region_of_interest_acronym' not in adata.obs.columns or 'region_of_interest_color' not in adata.obs.columns:
+        raise ValueError("adata.obs must contain 'region_of_interest_acronym' and 'region_of_interest_color' columns.")
+    
+    # Build region-to-color mapping
+    region_color_df = adata.obs[['region_of_interest_acronym', 'region_of_interest_color']].drop_duplicates()
+    region_to_color = dict(zip(region_color_df['region_of_interest_acronym'], region_color_df['region_of_interest_color']))
+    
+    # Palette for selected regions
+    palette = {region: region_to_color.get(region, '#333333') for region in selected_regions}
+    
+    for i, gene_name in enumerate(gene_names):
+        if gene_name not in adata.var_names:
+            raise ValueError(f"Gene '{gene_name}' not found in the dataset.")
+        
+        # Extract gene expression
+        gene_expression = adata[:, gene_name].X
+        if isinstance(gene_expression, np.ndarray):
+            gene_expression = gene_expression.flatten()
+        else:
+            gene_expression = gene_expression.toarray().flatten()
+        
+        plot_data = pd.DataFrame({
+            "Gene_Expression": gene_expression,
+            "Region": adata.obs["region_of_interest_acronym"].values
+        })
+        
+        plot_data = plot_data[(plot_data["Region"].isin(selected_regions)) & (plot_data["Gene_Expression"] > 0)]
+        
+        region_counts = plot_data["Region"].value_counts()
+        min_count = region_counts.min() if not region_counts.empty else 1
+        widths = region_counts / min_count  # Currently unused, can be used for width scaling if desired
+        
+        ax = axes[i] if len(gene_names) > 1 else axes
+        sns.violinplot(
+            x="Region", y="Gene_Expression", data=plot_data,
+            order=selected_regions, inner=None, common_norm=True,
+            density_norm="width", bw_adjust=1, palette=palette, ax=ax
+        )
+        sns.stripplot(
+            x="Region", y="Gene_Expression", data=plot_data,
+            order=selected_regions, color="black", size=0,
+            jitter=True, alpha=0.6, ax=ax
+        )
+        
+        ax.set_ylabel(f"{gene_name}")
+        ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
+        ax.set_ylim(0, 2)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=2))
+    
+    plt.xticks(rotation=45, ha='right')
+    plt.tight_layout()
+    plt.savefig("manuscript_3b.svg", format="svg")
+    plt.show()
+
+# FIGURE 3C: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION BY NEUROTRANSMITTER
+
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import seaborn as sns
+import pandas as pd
+import numpy as np
+
+def gene_expression_neurotransmitter(adata, gene_names, selected_neurotransmitters):
+    """
+    Generates violin plots of gene expression for multiple genes across specified neurotransmitters,
+    with jittered data points overlaid. The violins share the x-axis but have separate y-axes.
+    Violin colors are mapped to neurotransmitter-specific colors from adata.obs['neurotransmitter_color'].
+    
+    Parameters:
+    - adata (AnnData): The single-cell RNA-seq data.
+    - gene_names (list): List of genes to plot.
+    - selected_neurotransmitters (list): List of neurotransmitter names to include in the plot.
+    """
+    
+    fig, axes = plt.subplots(len(gene_names), 1, figsize=(24, 2 * len(gene_names)), sharex=True)
+
+    if not isinstance(gene_names, list):
+        raise ValueError("gene_names must be a list of gene names.")
+    
+    # Check if required metadata columns exist
+    if 'neurotransmitter' not in adata.obs.columns or 'neurotransmitter_color' not in adata.obs.columns:
+        raise ValueError("adata.obs must contain 'neurotransmitter' and 'neurotransmitter_color' columns.")
+    
+    # Build neurotransmitter-to-color mapping
+    nt_color_df = adata.obs[['neurotransmitter', 'neurotransmitter_color']].drop_duplicates()
+    nt_to_color = dict(zip(nt_color_df['neurotransmitter'], nt_color_df['neurotransmitter_color']))
+    
+    # Palette for selected neurotransmitters
+    palette = {nt: nt_to_color.get(nt, '#333333') for nt in selected_neurotransmitters}
+    
+    for i, gene_name in enumerate(gene_names):
+        if gene_name not in adata.var_names:
+            raise ValueError(f"Gene '{gene_name}' not found in the dataset.")
+        
+        gene_expression = adata[:, gene_name].X
+        if isinstance(gene_expression, np.ndarray):
+            gene_expression = gene_expression.flatten()
+        else:
+            gene_expression = gene_expression.toarray().flatten()
+        
+        plot_data = pd.DataFrame({
+            "Gene_Expression": gene_expression,
+            "Neurotransmitter": adata.obs["neurotransmitter"].values
+        })
+        
+        plot_data = plot_data[
+            (plot_data["Neurotransmitter"].isin(selected_neurotransmitters)) &
+            (plot_data["Gene_Expression"] > 0)
+        ]
+        
+        nt_counts = plot_data["Neurotransmitter"].value_counts()
+        min_count = nt_counts.min() if not nt_counts.empty else 1
+        widths = nt_counts / min_count  # Currently unused
+        
+        ax = axes[i] if len(gene_names) > 1 else axes
+        sns.violinplot(
+            x="Neurotransmitter", y="Gene_Expression", data=plot_data,
+            order=selected_neurotransmitters, inner=None, common_norm=True,
+            density_norm="width", bw_adjust=1, palette=palette, ax=ax
+        )
+        sns.stripplot(
+            x="Neurotransmitter", y="Gene_Expression", data=plot_data,
+            order=selected_neurotransmitters, color="black", size=0,
+            jitter=True, alpha=0.6, ax=ax
+        )
+        
+        ax.set_ylabel(f"{gene_name}")
+        ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
+        ax.set_ylim(0, 2)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=2))
+    
+    plt.xticks(rotation=45, ha='right')
+    plt.tight_layout()
+    plt.savefig("manuscript_3c.svg", format="svg")
+    plt.show()
+
+# FIGURE 3D: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION BY TREATMENT CONDITION
+
+def gene_expression_treatment(adata, gene_names, selected_treatments):
+    """
+    Generates violin plots of gene expression for multiple genes across specified treatment groups,
+    with jittered data points overlaid. The violins share the x-axis but have separate y-axes.
+    Violin colors are mapped to treatment-specific colors from adata.obs['Treatment_color'].
+    
+    Parameters:
+    - adata (AnnData): The single-cell RNA-seq data.
+    - gene_names (list): List of genes to plot.
+    - selected_treatments (list): List of treatment labels to include in the plot.
+    """
+    
+    # Treatment color map
+    treatment_color = {
+    'RL-LC-Gi-DREADD+CNO': 'indianred',
+    'RL-LC-Gi-DREADD+Saline': 'gray',
+    'RL-LC-Gq-DREADD+CNO': 'green',
+    'RL-LC-Gq-DREADD+Saline': 'gray',
+    'RL-LC-PBS+Saline': 'gray'
+    }
+
+    # Assign treatment colors to obs
+    adata.obs['Treatment_color'] = adata.obs['Treatment'].map(treatment_color)
+
+    fig, axes = plt.subplots(len(gene_names), 1, figsize=(24, 2 * len(gene_names)), sharex=True)
+
+    if not isinstance(gene_names, list):
+        raise ValueError("gene_names must be a list of gene names.")
+    
+    if 'Treatment' not in adata.obs.columns or 'Treatment_color' not in adata.obs.columns:
+        raise ValueError("adata.obs must contain 'Treatment' and 'Treatment_color' columns.")
+    
+    treatment_color_df = adata.obs[['Treatment', 'Treatment_color']].drop_duplicates()
+    treatment_to_color = dict(zip(treatment_color_df['Treatment'], treatment_color_df['Treatment_color']))
+    
+    palette = {tx: treatment_to_color.get(tx, '#333333') for tx in selected_treatments}
+    
+    for i, gene_name in enumerate(gene_names):
+        if gene_name not in adata.var_names:
+            raise ValueError(f"Gene '{gene_name}' not found in the dataset.")
+        
+        gene_expression = adata[:, gene_name].X
+        if isinstance(gene_expression, np.ndarray):
+            gene_expression = gene_expression.flatten()
+        else:
+            gene_expression = gene_expression.toarray().flatten()
+        
+        plot_data = pd.DataFrame({
+            "Gene_Expression": gene_expression,
+            "Treatment": adata.obs["Treatment"].values
+        })
+        
+        plot_data = plot_data[
+            (plot_data["Treatment"].isin(selected_treatments)) & 
+            (plot_data["Gene_Expression"] > 0)
+        ]
+        
+        treatment_counts = plot_data["Treatment"].value_counts()
+        min_count = treatment_counts.min() if not treatment_counts.empty else 1
+        widths = treatment_counts / min_count  # Currently unused
+
+        ax = axes[i] if len(gene_names) > 1 else axes
+        sns.violinplot(
+            x="Treatment", y="Gene_Expression", data=plot_data,
+            order=selected_treatments, inner=None, common_norm=True,
+            density_norm="width", bw_adjust=1, palette=palette, ax=ax
+        )
+        sns.stripplot(
+            x="Treatment", y="Gene_Expression", data=plot_data,
+            order=selected_treatments, color="black", size=0,
+            jitter=True, alpha=0.6, ax=ax
+        )
+        
+        ax.set_ylabel(f"{gene_name}")
+        ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
+        ax.set_ylim(0, 2)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=2))
+    
+    plt.xticks(rotation=45, ha='right')
+    plt.tight_layout()
+    plt.savefig("manuscript_3d.svg", format="svg")
+    plt.show()
+
