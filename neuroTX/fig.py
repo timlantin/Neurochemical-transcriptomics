@@ -1843,3 +1843,151 @@ def gene_expression_treatment(adata, gene_names, selected_treatments):
     plt.savefig("manuscript_3d.svg", format="svg")
     plt.show()
 
+# FIGURE 4: GENE ONTOLOGY (GO) HEATMAP, CLASS VS. CLUSTERED GO TERM
+
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from collections import defaultdict
+from scipy.stats import zscore
+from scipy.spatial.distance import squareform
+from scipy.cluster.hierarchy import linkage, leaves_list, dendrogram
+from goatools.obo_parser import GODag
+import scanpy as sc
+from sklearn.metrics import pairwise_distances
+
+def go_heatmap_clustered(
+    adata,
+    vmin,
+    vmax,
+    obo_path,
+    gmt_path,
+    n_go_terms,
+    exp_treatment,
+    control_treatments,
+    show_xticks=True
+):
+    def normalize_msigdb_id(gene_set_id, obodag):
+        if gene_set_id.startswith("GOBP_"):
+            name = gene_set_id[5:].lower().replace("_", "_")
+            name_to_go = {
+                term.name.lower().replace(' ', '_'): go_id
+                for go_id, term in obodag.items()
+                if term.namespace == 'biological_process'
+            }
+            return name_to_go.get(name, gene_set_id)
+        return gene_set_id
+
+    def load_gmt(filepath, adata_genes, obodag):
+        gmt_dict = {}
+        adata_genes = set(g.upper() for g in adata_genes)
+        with open(filepath, 'r') as f:
+            for line in f:
+                parts = line.strip().split('\t')
+                if len(parts) < 3:
+                    continue
+                raw_id = parts[0].strip().upper()
+                mapped_id = normalize_msigdb_id(raw_id, obodag)
+                genes = [g.upper() for g in parts[2:] if g.upper() in adata_genes]
+                if genes:
+                    gmt_dict[mapped_id] = genes
+        return gmt_dict
+
+    # Normalize adata
+    adata.X = adata.X.copy()
+    sc.pp.normalize_total(adata, target_sum=1e4)
+    sc.pp.log1p(adata)
+
+    # Load GO DAG and GMT
+    obodag = GODag(obo_path)
+    go_to_genes = load_gmt(gmt_path, adata.var_names, obodag)
+    print(f"✅ Loaded {len(go_to_genes)} gene sets from GMT with overlapping genes")
+    if len(go_to_genes) == 0:
+        raise ValueError("No gene sets in GMT matched any genes in your dataset.")
+
+    adata.obs['class_name'] = adata.obs['class_name'].astype(str)
+    adata.obs['Treatment'] = adata.obs['Treatment'].astype(str)
+
+    exp_cells = adata.obs['Treatment'] == exp_treatment
+    ctrl_cells = adata.obs['Treatment'].isin(control_treatments)
+    class_names = sorted(set(adata.obs['class_name']))
+
+    # Compute EXP vs CTRL mean expression per class
+    mean_expr_by_class_exp = {}
+    mean_expr_by_class_ctrl = {}
+    for class_name in class_names:
+        class_mask = adata.obs['class_name'] == class_name
+        exp_mask = exp_cells & class_mask
+        ctrl_mask = ctrl_cells & class_mask
+
+        if exp_mask.sum() > 0:
+            mean_expr_by_class_exp[class_name] = np.asarray(adata[exp_mask].X.mean(axis=0)).flatten()
+        if ctrl_mask.sum() > 0:
+            mean_expr_by_class_ctrl[class_name] = np.asarray(adata[ctrl_mask].X.mean(axis=0)).flatten()
+
+    mean_exp = pd.DataFrame(mean_expr_by_class_exp, index=[g.upper() for g in adata.var_names])
+    mean_ctrl = pd.DataFrame(mean_expr_by_class_ctrl, index=[g.upper() for g in adata.var_names])
+
+    # Build GO term activity difference matrix (EXP - CTRL)
+    go_term_matrix = pd.DataFrame(index=go_to_genes.keys(), columns=mean_exp.columns)
+    for go_term, genes in go_to_genes.items():
+        valid_genes = [g for g in genes if g in mean_exp.index and g in mean_ctrl.index]
+        if valid_genes:
+            go_term_matrix.loc[go_term] = mean_exp.loc[valid_genes].mean(axis=0) - mean_ctrl.loc[valid_genes].mean(axis=0)
+
+    go_term_matrix = go_term_matrix.dropna().astype(float)
+    go_term_matrix_z = go_term_matrix.apply(zscore, axis=1).transpose()
+
+    # Select top GO terms
+    var_series = go_term_matrix_z.var().sort_values(ascending=False)
+    top_go_terms = var_series.head(min(n_go_terms, len(var_series))).index.tolist()
+    go_term_matrix_z = go_term_matrix_z[top_go_terms]
+
+    # Build Jaccard distance matrix based on shared genes
+    go_terms_subset = top_go_terms
+    gene_sets = [set(go_to_genes[term]) for term in go_terms_subset]
+    gene_universe = sorted(set().union(*gene_sets))
+    bin_matrix = np.zeros((len(gene_sets), len(gene_universe)), dtype=int)
+    for i, gene_set in enumerate(gene_sets):
+        bin_matrix[i] = [1 if g in gene_set else 0 for g in gene_universe]
+
+    jaccard_dist = pairwise_distances(bin_matrix, metric='jaccard')
+    link = linkage(squareform(jaccard_dist), method='average')
+    ordered_go_terms = [go_terms_subset[i] for i in leaves_list(link)]
+
+    go_term_matrix_z = go_term_matrix_z[ordered_go_terms]
+
+    # Map GO term to x-axis position
+    x_labels = go_term_matrix_z.columns.tolist()
+    label_to_x = {label: idx for idx, label in enumerate(x_labels)}
+
+    # Plot heatmap
+    plt.figure(figsize=(64, 8))
+    ax = sns.heatmap(go_term_matrix_z, cmap='RdBu_r', center=0, vmin=vmin, vmax=vmax, xticklabels=True)
+
+    # Add cluster brackets above heatmap
+    ddata = dendrogram(link, labels=ordered_go_terms, no_plot=True)
+    bracket_y = -2
+    height_factor = 1
+
+    for icoord, dcoord in zip(ddata['icoord'], ddata['dcoord']):
+        x = [label_to_x[ordered_go_terms[int((pt - 5) / 10)]] for pt in icoord]
+        y = [bracket_y - height_factor * d for d in dcoord]
+        ax.plot(x, y, color='black', linewidth=1.5, clip_on=False)
+
+    ax.set_ylim(ax.get_ylim()[0] - 2, ax.get_ylim()[1] + 3)
+    ax.figure.subplots_adjust(top=0.85)
+    if show_xticks:
+        ax.set_xticklabels(ax.get_xticklabels(), rotation=60, ha='right')
+    else:
+        ax.set_xticks([])
+
+    plt.ylabel("class_name")
+    plt.xlabel("Gene Set (clustered by gene set overlap)")
+    plt.title("Z-scored GO Activity (EXP vs CTRL, Per Class)")
+    plt.tight_layout()
+    plt.savefig("manuscript_4.svg", format="svg")
+    plt.show()
+
+    return go_term_matrix_z.shape[0]
