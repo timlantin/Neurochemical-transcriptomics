@@ -2046,34 +2046,23 @@ def go_heatmap_clustered(
 
 # FIGURE 4B: CLASS-SPECIFIC GENE ONTOLOGY
 
-import matplotlib.pyplot as plt
-import seaborn as sns
+import requests
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 from scipy.stats import zscore
 from goatools.obo_parser import GODag
 
 def go_class(
     adata,
     class_name,
-    n_terms=10,
-    gmt_path="/Users/timothylantin/Desktop/scripts/msigdb_v2024.1.Mm_files_to_download_locally/msigdb_v2024.1.Mm_GMTs/msigdb.v2024.1.Mm.symbols.gmt",
-    obo_path="/Users/timothylantin/Desktop/go-basic.obo"
+    exp_treatment,
+    control_treatments,
+    n_terms,
+    gmt_path,
+    obo_path,
+    bubble_scalar=5
 ):
-    """
-    Create a bubble plot of top and bottom GO terms by z-score for a specific class.
-
-    Parameters:
-    - adata: AnnData object (must already be preprocessed)
-    - class_name: the class name to extract GO term activity for
-    - n_terms: number of top AND bottom GO terms to include based on z-score
-    - gmt_path: path to the .gmt file
-    - obo_path: path to the GO DAG file (.obo)
-    """
-    # === Load GO DAG ===
-    obodag = GODag(obo_path)
-
-    # === Normalize MSigDB-style gene set names ===
     def normalize_msigdb_id(gene_set_id, obodag):
         if gene_set_id.startswith("GOBP_"):
             name = gene_set_id[5:].lower().replace("_", "_")
@@ -2085,7 +2074,6 @@ def go_class(
             return name_to_go.get(name, gene_set_id)
         return gene_set_id
 
-    # === Load GMT and map to gene sets ===
     def load_gmt(filepath, adata_genes, obodag):
         gmt_dict = {}
         adata_genes = set(g.upper() for g in adata_genes)
@@ -2101,68 +2089,127 @@ def go_class(
                     gmt_dict[mapped_id] = genes
         return gmt_dict
 
+    def get_go_description(go_id):
+        if go_id.startswith("GO:"):
+            try:
+                q = requests.get(f"https://www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{go_id}", timeout=2)
+                if q.ok:
+                    return q.json()["results"][0]["name"]
+            except:
+                pass
+            try:
+                ols_id = go_id.replace(":", "_")
+                o = requests.get(f"https://www.ebi.ac.uk/ols/api/ontologies/go/terms/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252F{ols_id}", timeout=2)
+                if o.ok:
+                    return o.json().get("label", "N/A")
+            except:
+                pass
+        elif go_id.startswith(("GOBP_", "GOMF_", "GOCC_")):
+            return go_id.split("_", 1)[-1].replace("_", " ").title()
+        else:
+            return "N/A"
+
+    # === Load GO DAG and Gene Sets ===
+    obodag = GODag(obo_path)
     go_to_genes = load_gmt(gmt_path, adata.var_names, obodag)
     if len(go_to_genes) == 0:
         raise ValueError("No gene sets in GMT matched any genes in your dataset.")
 
-    # === Compute mean expression per class ===
+    # === Preprocess AnnData ===
     adata.obs['class_name'] = adata.obs['class_name'].astype(str)
-    mean_expr_by_class = {}
+    adata.obs['Treatment'] = adata.obs['Treatment'].astype(str)
 
-    for cls in sorted(set(adata.obs['class_name'])):
-        cls_mask = adata.obs['class_name'] == cls
-        if cls_mask.sum() == 0:
-            continue
-        mean_expr_by_class[cls] = np.asarray(adata[cls_mask].X.mean(axis=0)).flatten()
+    exp_cells = (adata.obs['Treatment'] == exp_treatment) & (adata.obs['class_name'] == class_name)
+    ctrl_cells = adata.obs['Treatment'].isin(control_treatments) & (adata.obs['class_name'] == class_name)
 
-    mean_expr_df = pd.DataFrame(mean_expr_by_class, index=[g.upper() for g in adata.var_names])
+    if exp_cells.sum() == 0 or ctrl_cells.sum() == 0:
+        raise ValueError(f"Not enough cells for class '{class_name}' in specified treatment groups.")
 
-    # === GO term activity matrix ===
-    go_term_matrix = pd.DataFrame(index=go_to_genes.keys(), columns=mean_expr_df.columns)
+    mean_exp = np.asarray(adata[exp_cells].X.mean(axis=0)).flatten()
+    mean_ctrl = np.asarray(adata[ctrl_cells].X.mean(axis=0)).flatten()
+    gene_index = [g.upper() for g in adata.var_names]
+    expr_diff = pd.Series(mean_exp - mean_ctrl, index=gene_index)
+
+    # === Score GO terms ===
+    go_scores = {}
+    term_sizes = {}
     for go_term, genes in go_to_genes.items():
-        valid_genes = [g for g in genes if g in mean_expr_df.index]
+        valid_genes = [g for g in genes if g in expr_diff.index]
         if valid_genes:
-            go_term_matrix.loc[go_term] = mean_expr_df.loc[valid_genes].mean(axis=0)
+            go_scores[go_term] = expr_diff.loc[valid_genes].mean()
+            term_sizes[go_term] = len(valid_genes)
 
-    go_term_matrix = go_term_matrix.dropna().astype(float)
-    go_term_matrix_z = go_term_matrix.apply(zscore, axis=1).transpose()
+    go_df = pd.Series(go_scores).dropna()
+    go_z = zscore(go_df)
 
-    # === Get top AND bottom GO terms for this class ===
-    if class_name not in go_term_matrix_z.index:
-        raise ValueError(f"Class name '{class_name}' not found in GO term z-score matrix.")
-
-    class_vector = go_term_matrix_z.loc[class_name]
-    top_terms = class_vector.sort_values(ascending=False).head(n_terms)
-    bottom_terms = class_vector.sort_values(ascending=True).head(n_terms)
-
+    top_terms = go_z.sort_values(ascending=False).head(n_terms)
+    bottom_terms = go_z.sort_values(ascending=True).iloc[:n_terms][::-1]
     combined_terms = pd.concat([top_terms, bottom_terms])
-    term_sizes = [len(go_to_genes[term]) for term in combined_terms.index]
+    sizes = [term_sizes[term] for term in combined_terms.index]
 
     df = pd.DataFrame({
         'GO Term': combined_terms.index,
         'Z Score': combined_terms.values,
-        'Term Size': term_sizes
+        'Term Size': sizes
     })
 
-    # === Plot ===
-    plt.figure(figsize=(10, 6))
-    scatter = plt.scatter(
+    # === GO Descriptions ===
+    print("\n🧬 GO Term Descriptions:")
+    df["Description"] = [get_go_description(go) for go in df["GO Term"]]
+    for idx, row in df.iterrows():
+        print(f"{row['GO Term']}\t(Z={row['Z Score']:.2f}):\t{row['Description']}")
+
+    # === Plotting ===
+    fig, ax = plt.subplots(figsize=(24, 12))
+
+    bubble_sizes = (df['Term Size'] ** 2) * bubble_scalar
+
+    scatter = ax.scatter(
         x=df['Z Score'],
         y=df['GO Term'],
-        s=np.array(df['Term Size']) * 10,
+        s=bubble_sizes,
         c=df['Z Score'],
         cmap='RdBu_r',
-        vmin=-5,
-        vmax=5,
+        vmin=-20,
+        vmax=20,
         alpha=0.7,
         edgecolors='black',
         linewidths=0.5
     )
-    plt.colorbar(scatter, label='Z Score')
-    plt.title(f"Top ±{n_terms} GO Terms for Class: {class_name}")
-    plt.xlabel("Z Score")
-    plt.ylabel("GO Term")
-    plt.gca().invert_yaxis()
-    plt.tight_layout()
-    plt.savefig(f"manuscript_4b.svg", format="svg")
+
+    # Z Score colorbar (fixed range)
+    cbar = fig.colorbar(scatter, ax=ax)
+    cbar.set_label('Z Score')
+    cbar.set_ticks(np.linspace(-20, 20, 5))
+
+    # Bubble size legend (only for 5 and 10 genes)
+    legend_gene_counts = [5, 10]
+    bubble_legend_sizes = [(s**2) * bubble_scalar for s in legend_gene_counts]
+    bubble_labels = [f'{s} genes' for s in legend_gene_counts]
+
+    bubble_handles = [
+        plt.scatter([], [], s=size, c='gray', alpha=0.5, edgecolors='black')
+        for size in bubble_legend_sizes
+    ]
+
+    legend2 = ax.legend(
+        bubble_handles,
+        bubble_labels,
+        title="Term Size",
+        loc='upper left',
+        frameon=True
+    )
+    ax.add_artist(legend2)
+
+    # Final plot tweaks
+    ax.set_title(f"Top ±{n_terms} GO Terms for Class: {class_name} (EXP - CTRL)")
+    ax.set_xlabel("Z Score (mean EXP - mean CTRL)")
+    ax.set_ylabel("GO Term")
+    ax.set_xlim(df['Z Score'].min() - 1, df['Z Score'].max() + 1)
+    ax.invert_yaxis()
+
+    fig.subplots_adjust(right=0.85)
+    plt.savefig("manuscript_4b.svg", format="svg")
     plt.show()
+
+
