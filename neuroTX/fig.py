@@ -14,8 +14,47 @@ else:
 def load_adata():
     return sc.read_h5ad(data_file)
 
+# LAST UPDATED 4/5/25 Tim Lantin
 
-# FIGURE 1E: COMPOSITION OF RECOVERED NUCLEI BY CLASS, INCLUDING UNMAPPED
+# FIGURE 1: EXPERIMENTAL DESIGN, WORKFLOW, AND NUCLEI RECOVERY
+    # FIGURE 1E: COMPOSITION OF RECOVERED NUCLEI ACROSS CLASSES
+    # FIGURE 1F: COMPOSITION OF RECOVERED NUCLEI ACROSS MAJOR BRAIN REGIONS
+        # Figure 1F-1: Composition of recovered nuclei by major brain region, registration_category: {'unique', 'multi'}
+        # Figure 1F-2: Composition of recovered nuclei by major brain region, all registration categories
+    # FIGURE 1G: COMPOSITION OF RECOVERED NUCLEI ACROSS NEUROTRANSMITTERS
+
+# FIGURE 2: QUALITY CONTROL AND DIFFERENTIAL GENE EXPRESSION
+    # FIGURE 2A: UMIS AND FEATURES ACROSS SAMPLES, TREATMENTS, AND CLASSES
+        # Figure 2A-1: UMIs and features across samples
+        # Figure 2A-2: UMIs and features across treatments
+        # Figure 2A-3: UMIs and features across classes
+    # FIGURE 2B: GLOBAL PSEUDO BULK DEG ACROSS TREATMENTS
+    # FIGURE 2C: PSEUDO BULK DEG BY TREATMENT ACROSS CLASSES
+    # FIGURE 2D: PSEUDO BULK DEG BY TREATMENT ACROSS NEUROTRANSMITTERS
+    # FIGURE 2E: DEG SUMMARY BY TREATMENT ACROSS CLASSES
+        # Figure 2E-1: Number of differentially expressed genes by treatment across classes
+        # Figure 2E-2: Breakdown of nuclei by major brain region across classes
+        # Figure 2E-3: Breakdown of nuclei by treatment across classes
+    # FIGURE 2F: DEG SUMMARY BY TREATMENT, ACROSS NEUROTRANSMITTERS
+        # Figure 2F-1: Number of differentially expressed genes by treatment across neurotransmitters
+        # Figure 2F-2: Breakdown of nuclei by major brain region across neurotransmitters
+        # Figure 2F-3: Breakdown of nuclei by treatment across neurotransmitters
+
+# FIGURE 3: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION
+    # FIGURE 3A: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS CLASSES
+    # FIGURE 3B: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS MAJOR BRAIN REGIONS
+    # FIGURE 3C: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS NEUROTRANSMITTERS
+    # FIGURE 3D: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS TREATMENT
+
+# FIGURE 4: GENE ONTOLOGY & GENE SETS
+    # FIGURE 4A: SUMMARY OF GENE ONTOLOGY BY TREATMENT ACROSS CLASSES
+    # FIGURE 4B: CLASS-SPECIFIC GENE ONTOLOGY
+
+# ----------------------------------------------------------------------------------------------------------------- #
+
+### ----- FIGURE 1: EXPERIMENTAL DESIGN, WORKFLOW, AND NUCLEI RECOVERY ----- ###
+
+# FIGURE 1E: COMPOSITION OF RECOVERED NUCLEI ACROSS CLASSES
 
 def class_composition(
     adata,
@@ -79,7 +118,9 @@ def class_composition(
     plt.savefig("manuscript_1e.svg")
     plt.show()
 
-# FIGURE 1F-1,2: COMPOSITION OF RECOVERED NUCLEI BY MAJOR BRAIN REGION
+# FIGURE 1F: COMPOSITION OF RECOVERED NUCLEI ACROSS MAJOR BRAIN REGIONS
+
+# Figure 1F-1: Composition of recovered nuclei by major brain region, registration_category: {'unique', 'multi'}
 
 def region_composition(
     adata,
@@ -180,7 +221,7 @@ def region_composition(
 
     return nuclei_df
 
-# FIGURE 1F-3: COMPOSITION OF RECOVERED NUCLEI BY BRAIN REGION, WITH MULTI AND NONE BARS
+# Figure 1F-2: Composition of recovered nuclei by major brain region, all registration categories
 
 def region_composition_all_labels(
     adata,
@@ -287,7 +328,7 @@ def region_composition_all_labels(
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# FIGURE 1G: COMPOSITION OF RECOVERED NUCLEI BY NEUROTRANSMITTER
+# FIGURE 1G: COMPOSITION OF RECOVERED NUCLEI ACROSS NEUROTRANSMITTERS
 
 def neurotransmitter_composition(
     adata,
@@ -353,7 +394,11 @@ def neurotransmitter_composition(
         'Std_Dev': std_class_percentage.values
     })
 
-# FIGURE 2A-1: UMIS AND FEATURES BY SAMPLES
+### ----- FIGURE 2: QUALITY CONTROL AND DIFFERENTIAL GENE EXPRESSION ----- ###
+
+# FIGURE 2A: UMIS AND FEATURES ACROSS SAMPLES, TREATMENTS, AND CLASSES
+
+# Figure 2A-1: UMIs and features across samples
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -424,7 +469,7 @@ def umi_feature_sample(adata, umi_min=1000, umi_max=30000):
     plt.savefig("manuscript_2a_feature_sample.svg", format="svg")
     plt.show()
 
-# FIGURE 2A-2: UMIS AND FEATURES BY TREATMENT
+# Figure 2A-2: UMIs and features across treatments
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -497,7 +542,7 @@ def umi_feature_treatment(adata, umi_min=1000, umi_max=30000):
     plt.savefig("manuscript_2a_feature_treatment.svg", format="svg")
     plt.show()
 
-# FIGURE 2A-3: UMIS AND FEATURES BY CLASS
+# Figure 2A-3: UMIs and features across classes
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -572,7 +617,7 @@ def umi_feature_class(
     plt.savefig("manuscript_2a_feature_class.svg", format="svg")
     plt.show()
 
-# FIGURE 2B: GLOBAL PSEUDO BULK DEG ACROSS TREATMENT CONDITIONS
+# FIGURE 2B: GLOBAL PSEUDO BULK DEG ACROSS TREATMENTS
 
 import numpy as np
 import pandas as pd
@@ -667,7 +712,7 @@ def global_pseudo_bulk_deg(
 
     return volcano_df
 
-# FIGURE 2C: PSEUDO BULK DEG BETWEEN CLASSES ACROSS TREATMENT CONDITIONS
+# FIGURE 2C: PSEUDO BULK DEG BY TREATMENT ACROSS CLASSES
 
 import numpy as np
 import pandas as pd
@@ -784,7 +829,7 @@ def pseudo_bulk_deg_class(
     # Return Sample_ID and Treatment metadata
     return meta[[sample_col, treatment_col]]
 
-# FIGURE 2D: PSEUDO BULK DEG BY NEUROTRANSMITTER ACROSS TREATMENT CONDITIONS
+# FIGURE 2D: PSEUDO BULK DEG BY TREATMENT ACROSS NEUROTRANSMITTERS
 
 import numpy as np
 import pandas as pd
@@ -900,7 +945,9 @@ def pseudo_bulk_deg_neurotransmitter(
 
     return meta[[sample_col, neurotransmitter_col, treatment_col]]
 
-# FIGURE 2E: DEG SUMMARY BY CLASS
+# FIGURE 2E: DEG SUMMARY BY TREATMENT ACROSS CLASSES
+
+# Figure 2E-1: Number of differentially expressed genes by treatment across classes
 
 import pandas as pd
 import numpy as np
@@ -1025,7 +1072,7 @@ def deg_class_summary(
 
     return deg_counts_df
 
-# FIGURE 2E-2: PROPORTION OF MAJOR BRAIN REGIONS BY CLASS
+# Figure 2E-2: Breakdown of nuclei by major brain region across classes
 
 import pandas as pd
 import numpy as np
@@ -1124,7 +1171,7 @@ def region_proportion_class(
 
     return pivoted_normalized
 
-# FIGURE 2E-3: PROPORTION OF NUCLEI ACROSS TREATMENT CONDITIONS BY CLASS
+# Figure 2E-3: Breakdown of nuclei by treatment across classes
 
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -1201,6 +1248,7 @@ def treatment_proportion_class(
 
     return pivoted
 
+# FIGURE 2F: DEG SUMMARY BY TREATMENT, ACROSS NEUROTRANSMITTERS
 
 # FIGURE 2F-1: DEG SUMMARY BY NEUROTRANSMITTER
 
@@ -1327,7 +1375,7 @@ def deg_neurotransmitter_summary(
 
     return deg_df
 
-# FIGURE 2F-2: PROPORTION OF MAJOR BRAIN REGIONS BY NEUROTRANSMITTER
+# Figure 2F-2: Breakdown of nuclei by major brain region across neurotransmitters
 
 import pandas as pd
 import numpy as np
@@ -1430,7 +1478,7 @@ def region_proportion_neurotransmitter(
 
     return pivoted_normalized
 
-# FIGURE 2F-3: PROPORTION OF NUCLEI ACROSS TREATMENT CONDITIONS BY NEUROTRANSMITTER
+# Figure 2F-3: Breakdown of nuclei by treatment across neurotransmitters
 
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -1522,7 +1570,9 @@ def treatment_proportion_neurotransmitter(
 
     return pivoted
 
-# FIGURE 3A: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION BY CLASS
+### ----- FIGURE 3: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ----- ###
+
+# FIGURE 3A: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS CLASSES
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
@@ -1597,7 +1647,7 @@ def gene_expression_class(adata, gene_names, selected_classes):
     plt.savefig("manuscript_3a.svg", format="svg")
     plt.show()
 
-# FIGURE 3B: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION BY MAJOR BRAIN REGION
+# FIGURE 3B: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS MAJOR BRAIN REGIONS
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
@@ -1676,7 +1726,7 @@ def gene_expression_region(adata, gene_names, selected_regions):
     plt.savefig("manuscript_3b.svg", format="svg")
     plt.show()
 
-# FIGURE 3C: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION BY NEUROTRANSMITTER
+# FIGURE 3C: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS NEUROTRANSMITTERS
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
@@ -1758,7 +1808,7 @@ def gene_expression_neurotransmitter(adata, gene_names, selected_neurotransmitte
     plt.savefig("manuscript_3c.svg", format="svg")
     plt.show()
 
-# FIGURE 3D: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION BY TREATMENT CONDITION
+# FIGURE 3D: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS TREATMENT
 
 def gene_expression_treatment(adata, gene_names, selected_treatments):
     """
@@ -1843,7 +1893,9 @@ def gene_expression_treatment(adata, gene_names, selected_treatments):
     plt.savefig("manuscript_3d.svg", format="svg")
     plt.show()
 
-# FIGURE 4: GENE ONTOLOGY (GO) HEATMAP, CLASS VS. CLUSTERED GO TERM
+# FIGURE 4: GENE ONTOLOGY & GENE SETS
+
+# FIGURE 4A: SUMMARY OF GENE ONTOLOGY BY TREATMENT ACROSS CLASSES
 
 import pandas as pd
 import numpy as np
@@ -1987,7 +2039,130 @@ def go_heatmap_clustered(
     plt.xlabel("Gene Set (clustered by gene set overlap)")
     plt.title("Z-scored GO Activity (EXP vs CTRL, Per Class)")
     plt.tight_layout()
-    plt.savefig("manuscript_4.svg", format="svg")
+    plt.savefig("manuscript_4a.svg", format="svg")
     plt.show()
 
     return go_term_matrix_z.shape[0]
+
+# FIGURE 4B: CLASS-SPECIFIC GENE ONTOLOGY
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+import pandas as pd
+from scipy.stats import zscore
+from goatools.obo_parser import GODag
+
+def go_class(
+    adata,
+    class_name,
+    n_terms=10,
+    gmt_path="/Users/timothylantin/Desktop/scripts/msigdb_v2024.1.Mm_files_to_download_locally/msigdb_v2024.1.Mm_GMTs/msigdb.v2024.1.Mm.symbols.gmt",
+    obo_path="/Users/timothylantin/Desktop/go-basic.obo"
+):
+    """
+    Create a bubble plot of top and bottom GO terms by z-score for a specific class.
+
+    Parameters:
+    - adata: AnnData object (must already be preprocessed)
+    - class_name: the class name to extract GO term activity for
+    - n_terms: number of top AND bottom GO terms to include based on z-score
+    - gmt_path: path to the .gmt file
+    - obo_path: path to the GO DAG file (.obo)
+    """
+    # === Load GO DAG ===
+    obodag = GODag(obo_path)
+
+    # === Normalize MSigDB-style gene set names ===
+    def normalize_msigdb_id(gene_set_id, obodag):
+        if gene_set_id.startswith("GOBP_"):
+            name = gene_set_id[5:].lower().replace("_", "_")
+            name_to_go = {
+                term.name.lower().replace(' ', '_'): go_id
+                for go_id, term in obodag.items()
+                if term.namespace == 'biological_process'
+            }
+            return name_to_go.get(name, gene_set_id)
+        return gene_set_id
+
+    # === Load GMT and map to gene sets ===
+    def load_gmt(filepath, adata_genes, obodag):
+        gmt_dict = {}
+        adata_genes = set(g.upper() for g in adata_genes)
+        with open(filepath, 'r') as f:
+            for line in f:
+                parts = line.strip().split('\t')
+                if len(parts) < 3:
+                    continue
+                raw_id = parts[0].strip().upper()
+                mapped_id = normalize_msigdb_id(raw_id, obodag)
+                genes = [g.upper() for g in parts[2:] if g.upper() in adata_genes]
+                if genes:
+                    gmt_dict[mapped_id] = genes
+        return gmt_dict
+
+    go_to_genes = load_gmt(gmt_path, adata.var_names, obodag)
+    if len(go_to_genes) == 0:
+        raise ValueError("No gene sets in GMT matched any genes in your dataset.")
+
+    # === Compute mean expression per class ===
+    adata.obs['class_name'] = adata.obs['class_name'].astype(str)
+    mean_expr_by_class = {}
+
+    for cls in sorted(set(adata.obs['class_name'])):
+        cls_mask = adata.obs['class_name'] == cls
+        if cls_mask.sum() == 0:
+            continue
+        mean_expr_by_class[cls] = np.asarray(adata[cls_mask].X.mean(axis=0)).flatten()
+
+    mean_expr_df = pd.DataFrame(mean_expr_by_class, index=[g.upper() for g in adata.var_names])
+
+    # === GO term activity matrix ===
+    go_term_matrix = pd.DataFrame(index=go_to_genes.keys(), columns=mean_expr_df.columns)
+    for go_term, genes in go_to_genes.items():
+        valid_genes = [g for g in genes if g in mean_expr_df.index]
+        if valid_genes:
+            go_term_matrix.loc[go_term] = mean_expr_df.loc[valid_genes].mean(axis=0)
+
+    go_term_matrix = go_term_matrix.dropna().astype(float)
+    go_term_matrix_z = go_term_matrix.apply(zscore, axis=1).transpose()
+
+    # === Get top AND bottom GO terms for this class ===
+    if class_name not in go_term_matrix_z.index:
+        raise ValueError(f"Class name '{class_name}' not found in GO term z-score matrix.")
+
+    class_vector = go_term_matrix_z.loc[class_name]
+    top_terms = class_vector.sort_values(ascending=False).head(n_terms)
+    bottom_terms = class_vector.sort_values(ascending=True).head(n_terms)
+
+    combined_terms = pd.concat([top_terms, bottom_terms])
+    term_sizes = [len(go_to_genes[term]) for term in combined_terms.index]
+
+    df = pd.DataFrame({
+        'GO Term': combined_terms.index,
+        'Z Score': combined_terms.values,
+        'Term Size': term_sizes
+    })
+
+    # === Plot ===
+    plt.figure(figsize=(10, 6))
+    scatter = plt.scatter(
+        x=df['Z Score'],
+        y=df['GO Term'],
+        s=np.array(df['Term Size']) * 10,
+        c=df['Z Score'],
+        cmap='RdBu_r',
+        vmin=-5,
+        vmax=5,
+        alpha=0.7,
+        edgecolors='black',
+        linewidths=0.5
+    )
+    plt.colorbar(scatter, label='Z Score')
+    plt.title(f"Top ±{n_terms} GO Terms for Class: {class_name}")
+    plt.xlabel("Z Score")
+    plt.ylabel("GO Term")
+    plt.gca().invert_yaxis()
+    plt.tight_layout()
+    plt.savefig(f"manuscript_4b.svg", format="svg")
+    plt.show()
