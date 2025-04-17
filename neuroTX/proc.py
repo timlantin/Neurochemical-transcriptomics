@@ -273,21 +273,107 @@ def assign_confidence_class(
     confidence_level: float
 ):
     """
-    Adds a new column to adata.obs indicating class assignment with a given confidence threshold.
-    
+    Adds a new class assignment column to adata.obs based on a confidence threshold,
+    and sets 'class_color' to 'gray' only for cells labeled as 'Unmapped',
+    preserving all other existing 'class_color' values.
+
     Parameters:
         adata (AnnData): The annotated data object with 'class_name' and 'class_bootstrapping_probability' columns.
         confidence_level (float): Confidence threshold between 0 and 1.
-    
+
     Returns:
         None: The function modifies adata.obs in place.
     """
     if not (0 <= confidence_level <= 1):
         raise ValueError("confidence_level must be between 0 and 1.")
-    
+
     column_name = f"class_nameHC{confidence_level}"
-    
+
+    # Assign class name or "Unmapped" based on confidence
     adata.obs[column_name] = adata.obs.apply(
         lambda row: row["class_name"] if row["class_bootstrapping_probability"] >= confidence_level else "Unmapped",
         axis=1
     )
+
+    # Set class_color to "gray" for Unmapped, preserving others
+    unmapped_mask = adata.obs[column_name] == "Unmapped"
+
+    # Ensure "class_color" exists
+    if "class_color" not in adata.obs.columns:
+        adata.obs["class_color"] = None
+
+    # If it's a categorical column, add "gray" as a valid category
+    if pd.api.types.is_categorical_dtype(adata.obs["class_color"]):
+        if "gray" not in adata.obs["class_color"].cat.categories:
+            adata.obs["class_color"] = adata.obs["class_color"].cat.add_categories("gray")
+
+    # Assign "gray" to Unmapped rows
+    adata.obs.loc[unmapped_mask, "class_color"] = "gray"
+
+def assign_unmapped_roi(
+    adata,
+    confidence_level: float
+):
+    """
+    Adds a new class assignment column to adata.obs based on a confidence threshold,
+    and sets 'class_color' to 'gray' only for cells labeled as 'Unmapped',
+    preserving all other existing 'class_color' values.
+
+    Parameters:
+        adata (AnnData): The annotated data object with 'class_name' and 'class_bootstrapping_probability' columns.
+        confidence_level (float): Confidence threshold between 0 and 1.
+
+    Returns:
+        None: The function modifies adata.obs in place.
+    """
+    if not (0 <= confidence_level <= 1):
+        raise ValueError("confidence_level must be between 0 and 1.")
+
+    column_name = f"class_nameHC{confidence_level}"
+
+    # Assign class name or "Unmapped" based on confidence
+    adata.obs[column_name] = adata.obs.apply(
+        lambda row: row["class_name"] if row["class_bootstrapping_probability"] >= confidence_level else "Unmapped",
+        axis=1
+    )
+
+    # Set class_color to "gray" for Unmapped, preserving others
+    unmapped_mask = adata.obs[column_name] == "Unmapped"
+
+    # Ensure "class_color" exists
+    if "class_color" not in adata.obs.columns:
+        adata.obs["class_color"] = None
+
+    # If it's a categorical column, add "gray" as a valid category
+    if pd.api.types.is_categorical_dtype(adata.obs["class_color"]):
+        if "gray" not in adata.obs["class_color"].cat.categories:
+            adata.obs["class_color"] = adata.obs["class_color"].cat.add_categories("gray")
+
+    # Assign "gray" to Unmapped rows
+    adata.obs.loc[unmapped_mask, "class_color"] = "gray"
+
+def assign_unmapped_roi(adata):
+    """
+    Replaces NaN or empty strings in 'region_of_interest_acronym' with 'Unmapped',
+    adding the category first if it's a categorical column.
+
+    Parameters:
+        adata (AnnData): Annotated data object.
+
+    Returns:
+        None: Modifies adata.obs in place.
+    """
+    roi_col = "region_of_interest_acronym"
+    
+    # Add 'Unmapped' category if needed
+    if pd.api.types.is_categorical_dtype(adata.obs[roi_col]):
+        if "Unmapped" not in adata.obs[roi_col].cat.categories:
+            adata.obs[roi_col] = adata.obs[roi_col].cat.add_categories(["Unmapped"])
+    
+    # Replace NaN values
+    adata.obs[roi_col] = adata.obs[roi_col].fillna("Unmapped")
+    
+    # Replace empty strings or whitespace-only strings
+    empty_mask = adata.obs[roi_col].astype(str).str.strip() == ""
+    adata.obs.loc[empty_mask, roi_col] = "Unmapped"
+

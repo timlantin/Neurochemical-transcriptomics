@@ -53,31 +53,40 @@ def load_adata():
     # FIGURE 6A: SUMMARY OF GENE ONTOLOGY BY TREATMENT ACROSS CLASSES
     # FIGURE 6B: CLASS-SPECIFIC GENE ONTOLOGY
 
+# FIGURE 7: ADRENERGIC RECEPTOR SUBTYPE DIFFERENTIAL EXPRESSION
+    # FIGURE 7A: INDIVIDUAL DIFFERENTIAL GENE EXPRESSION BY TREATMENT ACROSS MAJOR BRAIN REGIONS (VIOLIN)
+    # FIGURE 7B: INDIVIDUAL DIFFERENTIAL GENE EXPRESSION BY TREATMENT ACROSS MAJOR BRAIN REGIONS (HEATMAP)
+    # FIGURE 7C: INDIVIDUAL DIFFERENTIAL GENE EXPRESSION BY TREATMENT ACROSS CLASSES (HEATMAP)
+    # FIGURE 7D: COMBINED INDIVIDUAL GENE EXPRESSION HEATMAPS
+    # FIGURE 7E: TABULATED DIFFERENTIAL GENE EXPRESSION BY ADRENERGIC RECEPTOR SUBTYPE EXPRESSION STATUS
+
+
 # ----------------------------------------------------------------------------------------------------------------- #
 
 ### ----- FIGURE 1: EXPERIMENTAL DESIGN, WORKFLOW, AND NUCLEI RECOVERY ----- ###
 
 # FIGURE 1E: COMPOSITION OF RECOVERED NUCLEI ACROSS CLASSES
 
+import matplotlib.pyplot as plt
+
 def class_composition(
     adata,
     class_col,
     sample_col,
     color_col,
-    exclude_class='Unmapped'
+    exclude_class
 ):
     """
     Plot composition of recovered nuclei by class, with per-sample variability and optional class exclusion.
 
     Parameters:
     - adata: AnnData object with .obs containing class, sample, and color information.
-    - class_col (str): Column in .obs with class labels to plot.
+    - class_col (str): Column in .obs with class labels to plot (e.g., 'class_nameHC0.99').
     - sample_col (str): Column in .obs with sample identifiers.
-    - color_col (str): Column in .obs with color values corresponding to classes.
-    - exclude_class (str): Class to exclude from the plot (e.g., 'Unmapped').
+    - color_col (str): Column in .obs with color values corresponding to classes (typically 'class_color').
+    - exclude_class (str): Class to exclude from the plot (default is 'Unmapped').
     """
-
-    obs_df = adata.obs
+    obs_df = adata.obs.copy()
 
     # Calculate percentage of each class per sample
     sample_class_counts = obs_df.groupby([sample_col, class_col]).size().unstack(fill_value=0)
@@ -87,39 +96,134 @@ def class_composition(
     avg_class_percentage = sample_class_percentage.mean().sort_values(ascending=False)
     std_class_percentage = sample_class_percentage[avg_class_percentage.index].std()
 
-    # Assign class colors
-    class_colors = obs_df.groupby(class_col)[color_col].first().reindex(avg_class_percentage.index)
-    class_colors = class_colors.astype(str).fillna('gray')
-    class_colors[exclude_class] = 'gray'
+    # Get unique classes
+    class_list = avg_class_percentage.index.tolist()
 
-    # Filter out excluded class
-    filtered_classes = avg_class_percentage.index[avg_class_percentage.index != exclude_class]
+    # Assign class colors
+    # Only get one color per class (first occurrence), default to gray if missing or unmapped
+    class_colors = (
+        obs_df.groupby(class_col)[color_col]
+        .first()
+        .reindex(class_list)
+        .astype(str)
+        .fillna("gray")
+    )
+    if exclude_class in class_colors.index:
+        class_colors.loc[exclude_class] = "gray"
+
+    # Filter out the excluded class
+    filtered_classes = [cls for cls in class_list if cls != exclude_class]
 
     # Plot
-    fig, ax = plt.subplots(figsize=(10, 10))
-    bars = ax.barh(filtered_classes,
-                   avg_class_percentage[filtered_classes],
-                   xerr=std_class_percentage[filtered_classes],
-                   color=class_colors[filtered_classes], capsize=5)
+    fig, ax = plt.subplots(figsize=(10, 0.5 * len(filtered_classes) + 3))
+    bars = ax.barh(
+        filtered_classes,
+        avg_class_percentage[filtered_classes],
+        xerr=std_class_percentage[filtered_classes],
+        color=class_colors[filtered_classes],
+        capsize=5
+    )
 
+    # Add per-sample scatter
     for class_name in filtered_classes:
         x_values = sample_class_percentage[class_name]
         ax.scatter(x_values, [class_name] * len(x_values), color='black', s=10, alpha=0.7, zorder=3)
 
     ax.set_yticks(range(len(filtered_classes)))
     ax.set_yticklabels(filtered_classes)
-    ax.set_xlabel('Average Percentage (%)')
+    ax.set_xlabel('Percentage (%)')
     ax.set_ylabel('Class')
     ax.set_title('Percent Abundance by Class')
     ax.invert_yaxis()
 
     # Add legend
-    handles = [plt.Rectangle((0, 0), 1, 1, color=class_colors[class_name]) for class_name in filtered_classes]
-    ax.legend(handles, filtered_classes, title='Class', loc='best')
+    #handles = [plt.Rectangle((0, 0), 1, 1, color=class_colors[class_name]) for class_name in filtered_classes]
+    #ax.legend(handles, filtered_classes, title='Class', loc='best')
 
     plt.tight_layout()
-    plt.savefig("manuscript_1e.svg")
+    plt.savefig("manuscript_1e_percent.svg")
     plt.show()
+
+# FIGURE 1E: COMPOSITION OF RECOVERED NUCLEI ACROSS CLASSES, ABSOLUTE, LOG SCALE
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def class_composition_absolute(
+    adata,
+    class_col,
+    sample_col,
+    color_col='class_color',
+    exclude_class="Unmapped"
+):
+    """
+    Plot absolute counts of recovered nuclei by class, with per-sample variability and optional class exclusion.
+    X-axis is log-scaled to visualize differences across magnitudes.
+
+    Parameters:
+    - adata: AnnData object with .obs containing class, sample, and color information.
+    - class_col (str): Column in .obs with class labels to plot (e.g., 'class_nameHC0.99').
+    - sample_col (str): Column in .obs with sample identifiers.
+    - color_col (str): Column in .obs with color values corresponding to classes (typically 'class_color').
+    - exclude_class (str or list): Class or list of classes to exclude from the plot (default is 'Unmapped').
+    """
+    obs_df = adata.obs.copy()
+
+    # Normalize exclude_class to a list
+    if isinstance(exclude_class, str):
+        exclude_class = [exclude_class]
+
+    # Calculate absolute counts of each class per sample
+    sample_class_counts = obs_df.groupby([sample_col, class_col]).size().unstack(fill_value=0)
+
+    # Compute mean and standard deviation
+    avg_class_counts = sample_class_counts.mean().sort_values(ascending=False)
+    std_class_counts = sample_class_counts[avg_class_counts.index].std()
+
+    # Get class list in sorted order
+    class_list = avg_class_counts.index.tolist()
+
+    # Assign class colors
+    class_colors = (
+        obs_df.groupby(class_col)[color_col]
+        .first()
+        .reindex(class_list)
+        .astype(str)
+        .fillna("gray")
+    )
+    for cls in exclude_class:
+        if cls in class_colors.index:
+            class_colors.loc[cls] = "gray"
+
+    # Filter out excluded classes
+    filtered_classes = [cls for cls in class_list if cls not in exclude_class]
+
+    # Plot
+    fig, ax = plt.subplots(figsize=(10, 0.5 * len(filtered_classes) + 3))
+    bars = ax.barh(
+        filtered_classes,
+        avg_class_counts[filtered_classes],
+        xerr=std_class_counts[filtered_classes],
+        color=class_colors[filtered_classes],
+        capsize=5
+    )
+
+    # Add per-sample scatter
+    for class_name in filtered_classes:
+        x_values = sample_class_counts[class_name]
+        ax.scatter(x_values, [class_name] * len(x_values), color='black', s=10, alpha=0.7, zorder=3)
+
+    ax.set_xscale("log")
+    ax.set_xlabel('Nuclei Count')
+    ax.set_ylabel('Class')
+    ax.set_title('Nuclei Count by Class')
+    ax.invert_yaxis()
+
+    plt.tight_layout()
+    plt.savefig("manuscript_1e.svg", format='svg', bbox_inches="tight")
+    plt.show()
+
+
 
 # FIGURE 1F: COMPOSITION OF RECOVERED NUCLEI ACROSS MAJOR BRAIN REGIONS
 
@@ -328,10 +432,496 @@ def region_composition_all_labels(
 
     return nuclei_df
 
-import pandas as pd
-import matplotlib.pyplot as plt
+# Figure adjusted for multi path
 
-# FIGURE 1G: COMPOSITION OF RECOVERED NUCLEI ACROSS NEUROTRANSMITTERS
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def region_composition_absolute(
+    adata,
+    registration_category='unique',
+    roi_col='roi_registration_category',
+    region_col='region_of_interest_acronym',
+    color_col='region_of_interest_color',
+    sample_col='Sample_ID',
+    exclude_region=None,
+    class_col='class_name',
+    exclude_class=None
+):
+    """
+    Plots the composition of recovered nuclei by brain region using absolute counts with a log-scale x-axis.
+    Can combine unique + multi registrations and optionally exclude specific regions or classes.
+
+    Parameters:
+    - exclude_region (str or list): Region(s) to exclude from the analysis.
+    - exclude_class (str or list): Class name(s) to exclude from analysis (based on `class_col`).
+    - class_col (str): Column in .obs containing class labels.
+    """
+    # === Normalize exclusion inputs ===
+    if isinstance(exclude_region, str):
+        exclude_region = [exclude_region]
+    if exclude_region is None:
+        exclude_region = []
+
+    if isinstance(exclude_class, str):
+        exclude_class = [exclude_class]
+    if exclude_class is None:
+        exclude_class = []
+
+    # === Filter adata by class before processing ===
+    adata = adata[~adata.obs[class_col].isin(exclude_class)].copy()
+
+    if registration_category == 'multi':
+        adata_unique = adata[adata.obs[roi_col] == 'unique'].copy()
+        unique_counts = (
+            adata_unique.obs.groupby([sample_col, region_col])
+            .size()
+            .unstack(fill_value=0)
+        )
+
+        adata_multi = adata[adata.obs[roi_col] == 'multi'].copy()
+        expanded_rows = []
+        for _, row in adata_multi.obs.iterrows():
+            regions = row[region_col].split('_')
+            for region in regions:
+                if region not in exclude_region:
+                    new_row = row.copy()
+                    new_row[region_col] = region
+                    expanded_rows.append(new_row)
+        multi_df = pd.DataFrame(expanded_rows)
+
+        multi_counts = (
+            multi_df.groupby([sample_col, region_col])
+            .size()
+            .unstack(fill_value=0)
+        )
+
+        combined_counts = unique_counts.add(multi_counts, fill_value=0)
+        combined_counts = combined_counts.drop(columns=exclude_region, errors='ignore')
+
+        avg_class_counts = combined_counts.mean()
+        std_class_counts = combined_counts.std()
+
+        region_color_map = adata_unique.obs[[region_col, color_col]].dropna().drop_duplicates()
+        region_color_dict = dict(zip(region_color_map[region_col], region_color_map[color_col]))
+        class_colors = pd.Series(region_color_dict).reindex(avg_class_counts.index)
+
+        valid_classes = class_colors.dropna().index
+        avg_class_counts = avg_class_counts.loc[valid_classes]
+        std_class_counts = std_class_counts.loc[valid_classes]
+        class_colors = class_colors.loc[valid_classes]
+
+        sorted_indices = avg_class_counts.sort_values(ascending=False).index
+        avg_class_counts = avg_class_counts.loc[sorted_indices]
+        std_class_counts = std_class_counts.loc[sorted_indices]
+        class_colors = class_colors.loc[sorted_indices]
+
+        fig, ax = plt.subplots(figsize=(10, 0.5 * len(avg_class_counts) + 3))
+        ax.barh(
+            avg_class_counts.index,
+            avg_class_counts.values,
+            xerr=std_class_counts,
+            color=class_colors,
+            capsize=5
+        )
+
+        for class_name in avg_class_counts.index:
+            if class_name in combined_counts.columns:
+                x_values = combined_counts[class_name]
+                ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
+
+        ax.set_xscale("log")
+        ax.set_xlabel('Nuclei Count (log scale)')
+        ax.set_ylabel('Region of Interest')
+        ax.set_title('Composition of Recovered Nuclei by Brain Region (Absolute, Multi+Unique)')
+        ax.invert_yaxis()
+
+        plt.tight_layout()
+        plt.tick_params(axis='y', labelleft=True)
+        plt.savefig("manuscript_1f_absolute.svg")
+        plt.show()
+
+        return pd.DataFrame({'ROI': avg_class_counts.index, 'Nuclei_Count': avg_class_counts.values})
+
+    else:
+        adata_sub = adata[adata.obs[roi_col] == 'unique'].copy()
+        obs_df = adata_sub.obs[~adata_sub.obs[region_col].isin(exclude_region)].copy()
+
+        sample_class_counts = obs_df.groupby([sample_col, region_col]).size().unstack(fill_value=0)
+        avg_class_counts = sample_class_counts.mean()
+        std_class_counts = sample_class_counts.std()
+
+        class_colors = obs_df.groupby(region_col)[color_col].first().reindex(avg_class_counts.index)
+        valid_classes = class_colors.dropna().index
+        avg_class_counts = avg_class_counts.loc[valid_classes]
+        std_class_counts = std_class_counts.loc[valid_classes]
+        class_colors = class_colors.loc[valid_classes]
+
+        sorted_indices = avg_class_counts.sort_values(ascending=False).index
+        avg_class_counts = avg_class_counts.loc[sorted_indices]
+        std_class_counts = std_class_counts.loc[sorted_indices]
+        class_colors = class_colors.loc[sorted_indices]
+
+        sample_ids = adata.obs[sample_col].unique()
+        multi_counts = adata[adata.obs[roi_col] == 'multi'].obs[sample_col].value_counts().reindex(sample_ids, fill_value=0)
+        none_counts = adata[adata.obs[roi_col] == 'none'].obs[sample_col].value_counts().reindex(sample_ids, fill_value=0)
+
+        avg_class_counts['multi (avg)'] = multi_counts.mean()
+        std_class_counts['multi (avg)'] = multi_counts.std()
+        class_colors['multi (avg)'] = '#D3D3D3'
+
+        avg_class_counts['none (avg)'] = none_counts.mean()
+        std_class_counts['none (avg)'] = none_counts.std()
+        class_colors['none (avg)'] = '#A9A9A9'
+
+        nuclei_df = pd.DataFrame({'ROI': avg_class_counts.index, 'Nuclei_Count': avg_class_counts.values})
+
+        fig, ax = plt.subplots(figsize=(10, 0.5 * len(avg_class_counts) + 3))
+        ax.barh(
+            avg_class_counts.index,
+            avg_class_counts.values,
+            xerr=std_class_counts,
+            color=class_colors,
+            capsize=5
+        )
+
+        for class_name in avg_class_counts.index:
+            if class_name in sample_class_counts.columns:
+                x_values = sample_class_counts[class_name]
+                ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
+
+        ax.set_xscale("log")
+        ax.set_xlabel('Nuclei Count (log scale)')
+        ax.set_ylabel('Region of Interest')
+        ax.set_title('Composition of Recovered Nuclei by Brain Region (Absolute, Unique)')
+        ax.invert_yaxis()
+
+        plt.tight_layout()
+        plt.tick_params(axis='y', labelleft=True)
+        plt.savefig("manuscript_1f_absolute.svg")
+        plt.show()
+
+        return nuclei_df
+
+
+
+
+# # adjusted unique path Figure 1F-3: Composition of recovered nuclei by major brain region, unique, absolute, log scale
+
+# import matplotlib.pyplot as plt
+# import pandas as pd
+
+# def region_composition_absolute(
+#     adata,
+#     registration_category='unique',
+#     roi_col='roi_registration_category',
+#     region_col='region_of_interest_acronym',
+#     color_col='region_of_interest_color',
+#     sample_col='Sample_ID'
+# ):
+#     """
+#     Plots the composition of recovered nuclei by major brain region 
+#     using absolute counts (not percentages) with a log-scale x-axis.
+#     For 'unique', also includes average number of 'multi' and 'none' mapped nuclei per sample.
+#     """
+#     # Subset AnnData to selected registration category
+#     adata_sub = adata[adata.obs[roi_col] == registration_category].copy()
+#     obs_df = adata_sub.obs.copy()
+
+#     if registration_category == 'multi':
+#         # Expand underscore-separated ROI acronyms into separate rows
+#         expanded_rows = []
+#         for _, row in obs_df.iterrows():
+#             regions = row[region_col].split('_')
+#             for region in regions:
+#                 new_row = row.copy()
+#                 new_row[region_col] = region
+#                 expanded_rows.append(new_row)
+#         obs_df = pd.DataFrame(expanded_rows)
+
+#         # Get region-color mapping from unique-mapped cells
+#         adata_unique = adata[adata.obs[roi_col] == 'unique'].copy()
+#         region_color_map = adata_unique.obs[[region_col, color_col]].dropna().drop_duplicates()
+#         region_color_dict = dict(zip(region_color_map[region_col], region_color_map[color_col]))
+
+#         # Apply mapping to expanded multi-mapped obs_df
+#         obs_df[color_col] = obs_df[region_col].map(region_color_dict)
+
+#     # Compute absolute counts per region per sample
+#     sample_class_counts = obs_df.groupby([sample_col, region_col]).size().unstack(fill_value=0)
+
+#     # Compute mean and std across samples
+#     avg_class_counts = sample_class_counts.mean()
+#     std_class_counts = sample_class_counts.std()
+
+#     # Get valid colors
+#     class_colors = obs_df.groupby(region_col)[color_col].first().reindex(avg_class_counts.index)
+#     valid_classes = class_colors.dropna().index
+#     avg_class_counts = avg_class_counts.loc[valid_classes]
+#     std_class_counts = std_class_counts.loc[valid_classes]
+#     class_colors = class_colors.loc[valid_classes]
+
+#     # Sort
+#     sorted_indices = avg_class_counts.sort_values(ascending=False).index
+#     avg_class_counts = avg_class_counts.loc[sorted_indices]
+#     std_class_counts = std_class_counts.loc[sorted_indices]
+#     class_colors = class_colors.loc[sorted_indices]
+
+#     # Add average 'multi' and 'none' counts if registration_category is 'unique'
+#     if registration_category == 'unique':
+#         sample_ids = adata.obs[sample_col].unique()
+#         multi_counts = adata[adata.obs[roi_col] == 'multi'].obs[sample_col].value_counts().reindex(sample_ids, fill_value=0)
+#         none_counts = adata[adata.obs[roi_col] == 'none'].obs[sample_col].value_counts().reindex(sample_ids, fill_value=0)
+
+#         avg_multi = multi_counts.mean()
+#         avg_none = none_counts.mean()
+#         std_multi = multi_counts.std()
+#         std_none = none_counts.std()
+
+#         # Append to the counts and color info
+#         avg_class_counts['multi (avg)'] = avg_multi
+#         std_class_counts['multi (avg)'] = std_multi
+#         class_colors['multi (avg)'] = '#D3D3D3'  # light gray
+
+#         avg_class_counts['none (avg)'] = avg_none
+#         std_class_counts['none (avg)'] = std_none
+#         class_colors['none (avg)'] = '#A9A9A9'  # gray
+
+#     # Nuclei counts per ROI
+#     nuclei_counts = obs_df[region_col].value_counts().reindex(sorted_indices)
+#     nuclei_df = pd.DataFrame({'ROI': avg_class_counts.index, 'Nuclei_Count': avg_class_counts.values})
+
+#     # Plot
+#     fig, ax = plt.subplots(figsize=(10, 0.5 * len(avg_class_counts) + 3))
+#     ax.barh(
+#         avg_class_counts.index,
+#         avg_class_counts.values,
+#         xerr=std_class_counts,
+#         color=class_colors,
+#         capsize=5
+#     )
+
+#     for class_name in avg_class_counts.index:
+#         if class_name in sample_class_counts.columns:
+#             x_values = sample_class_counts[class_name]
+#             ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
+
+#     ax.set_xscale("log")
+#     ax.set_xlabel('Nuclei Count (log scale)')
+#     ax.set_ylabel('Region of Interest')
+#     title_map = {
+#         'unique': 'Composition of Recovered Nuclei by Brain Region (Absolute, Unique)',
+#         'multi': 'Composition of Recovered Nuclei by Brain Region (Absolute, Multi)'
+#     }
+#     ax.set_title(title_map.get(registration_category, 'ROI Composition (Absolute)'))
+#     ax.invert_yaxis()
+
+#     plt.tight_layout()
+#     plt.tick_params(axis='y', labelleft=True)
+#     plt.savefig("manuscript_1f_absolute.svg")
+#     plt.show()
+
+#     return nuclei_df
+
+
+# import matplotlib.pyplot as plt
+# import pandas as pd
+
+# def region_composition_absolute(
+#     adata,
+#     registration_category='unique',
+#     roi_col='roi_registration_category',
+#     region_col='region_of_interest_acronym',
+#     color_col='region_of_interest_color',
+#     sample_col='Sample_ID'
+# ):
+#     """
+#     Plots the composition of recovered nuclei by major brain region 
+#     using absolute counts (not percentages) with a log-scale x-axis.
+
+#     Parameters:
+#         adata (AnnData): The annotated data object.
+#         registration_category (str): Either 'unique' or 'multi'.
+#         roi_col (str): Column in .obs indicating registration category.
+#         region_col (str): Column in .obs with region of interest acronyms.
+#         color_col (str): Column in .obs with color values for each region.
+#         sample_col (str): Column in .obs with sample IDs.
+
+#     Returns:
+#         pd.DataFrame: Nuclei count per region of interest.
+#     """
+#     # Subset AnnData to selected registration category
+#     adata_sub = adata[adata.obs[roi_col] == registration_category].copy()
+#     obs_df = adata_sub.obs.copy()
+
+#     if registration_category == 'multi':
+#         # Expand underscore-separated ROI acronyms into separate rows
+#         expanded_rows = []
+#         for _, row in obs_df.iterrows():
+#             regions = row[region_col].split('_')
+#             for region in regions:
+#                 new_row = row.copy()
+#                 new_row[region_col] = region
+#                 expanded_rows.append(new_row)
+#         obs_df = pd.DataFrame(expanded_rows)
+
+#         # Get region-color mapping from unique-mapped cells
+#         adata_unique = adata[adata.obs[roi_col] == 'unique'].copy()
+#         region_color_map = adata_unique.obs[[region_col, color_col]].dropna().drop_duplicates()
+#         region_color_dict = dict(zip(region_color_map[region_col], region_color_map[color_col]))
+
+#         # Apply mapping to expanded multi-mapped obs_df
+#         obs_df[color_col] = obs_df[region_col].map(region_color_dict)
+
+#     # Compute absolute counts per region per sample
+#     sample_class_counts = obs_df.groupby([sample_col, region_col]).size().unstack(fill_value=0)
+
+#     # Compute mean and std across samples
+#     avg_class_counts = sample_class_counts.mean()
+#     std_class_counts = sample_class_counts.std()
+
+#     # Get valid colors
+#     class_colors = obs_df.groupby(region_col)[color_col].first().reindex(avg_class_counts.index)
+#     valid_classes = class_colors.dropna().index
+#     avg_class_counts = avg_class_counts.loc[valid_classes]
+#     std_class_counts = std_class_counts.loc[valid_classes]
+#     class_colors = class_colors.loc[valid_classes]
+
+#     # Sort
+#     sorted_indices = avg_class_counts.sort_values(ascending=False).index
+#     avg_class_counts = avg_class_counts.loc[sorted_indices]
+#     std_class_counts = std_class_counts.loc[sorted_indices]
+#     class_colors = class_colors.loc[sorted_indices]
+
+#     # Nuclei counts per ROI
+#     nuclei_counts = obs_df[region_col].value_counts().reindex(sorted_indices)
+#     nuclei_df = pd.DataFrame({'ROI': sorted_indices, 'Nuclei_Count': nuclei_counts.values})
+
+#     # Plot
+#     fig, ax = plt.subplots(figsize=(10, 0.5 * len(sorted_indices) + 3))
+#     ax.barh(
+#         avg_class_counts.index,
+#         avg_class_counts.values,
+#         xerr=std_class_counts,
+#         color=class_colors,
+#         capsize=5
+#     )
+
+#     for class_name in avg_class_counts.index:
+#         x_values = sample_class_counts[class_name]
+#         ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
+
+#     ax.set_xscale("log")
+#     ax.set_xlabel('Nuclei Count (log scale)')
+#     ax.set_ylabel('Region of Interest')
+#     title_map = {
+#         'unique': 'Composition of Recovered Nuclei by Brain Region (Absolute, Unique)',
+#         'multi': 'Composition of Recovered Nuclei by Brain Region (Absolute, Multi)'
+#     }
+#     ax.set_title(title_map.get(registration_category, 'ROI Composition (Absolute)'))
+#     ax.invert_yaxis()
+
+#     plt.tight_layout()
+#     plt.tick_params(axis='y', labelleft=True)
+#     plt.savefig("manuscript_1f_absolute.svg")
+#     plt.show()
+
+#     return nuclei_df
+
+
+
+# Figure 1F-4: Composition of recovered nuclei by major brain region, all registration categories, absolute, log scale
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def region_composition_all_labels_absolute(
+    adata,
+    roi_col='roi_registration_category',
+    region_col='region_of_interest_acronym',
+    color_col='region_of_interest_color',
+    sample_col='Sample_ID'
+):
+    """
+    Plots the composition of recovered nuclei by brain region using absolute counts
+    (including 'unique', 'multi', and 'none' registration categories) with x-axis in log scale.
+
+    Parameters:
+        adata (AnnData): The annotated data object.
+        roi_col (str): Column in .obs indicating registration category.
+        region_col (str): Column in .obs with region of interest acronyms.
+        color_col (str): Column in .obs with color values for each region.
+        sample_col (str): Column in .obs with sample IDs.
+
+    Returns:
+        pd.DataFrame: Nuclei count per region of interest, including 'Multi' and 'None'.
+    """
+    # Subset the data
+    data_u = adata[adata.obs[roi_col] == 'unique'].copy()
+    data_m = adata[adata.obs[roi_col] == 'multi'].copy()
+    data_n = adata[adata.obs[roi_col] == 'none'].copy()
+
+    obs_df_u = data_u.obs.copy()
+    obs_df_m = data_m.obs.copy()
+    obs_df_n = data_n.obs.copy()
+
+    # Expand multi ROI rows
+    expanded_rows = []
+    for _, row in obs_df_m.iterrows():
+        regions = row[region_col].split('_')
+        for region in regions:
+            new_row = row.copy()
+            new_row[region_col] = region
+            expanded_rows.append(new_row)
+    expanded_obs_df_m = pd.DataFrame(expanded_rows)
+
+    # Get region-color map from unique cells
+    region_color_map = data_u.obs[[region_col, color_col]].dropna().drop_duplicates()
+    region_color_dict = dict(zip(region_color_map[region_col], region_color_map[color_col]))
+    expanded_obs_df_m[color_col] = expanded_obs_df_m[region_col].map(region_color_dict)
+
+    # Compute absolute counts from unique + expanded multi
+    combined_obs = pd.concat([obs_df_u, expanded_obs_df_m], axis=0)
+    region_counts = combined_obs[region_col].value_counts()
+
+    # Sort and filter colors
+    region_colors = combined_obs.groupby(region_col)[color_col].first().reindex(region_counts.index)
+    region_colors = region_colors.astype(str).fillna("gray")
+
+    # Add Multi and None
+    region_counts["Multi"] = len(data_m)
+    region_counts["None"] = len(data_n)
+    region_colors["Multi"] = "lightgray"
+    region_colors["None"] = "gray"
+
+    # Plot
+    fig, ax = plt.subplots(figsize=(10, 0.5 * len(region_counts) + 3))
+    ax.barh(
+        region_counts.index,
+        region_counts.values,
+        color=region_colors.loc[region_counts.index],
+    )
+
+    ax.set_xscale("log")
+    ax.set_xlabel('Number of Region of Interest Tags')
+    ax.set_ylabel('Region of Interest')
+    ax.set_title('Number of Region of Interest Tags')
+    ax.invert_yaxis()
+    plt.tight_layout()
+    plt.savefig("manuscript_1f_absolute.svg")
+    plt.show()
+
+    return pd.DataFrame({
+        "ROI": region_counts.index,
+        "Nuclei_Count": region_counts.values
+    })
+
+
+# FIGURE 1G-1: COMPOSITION OF RECOVERED NUCLEI ACROSS NEUROTRANSMITTERS
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import numpy as np
 
 def neurotransmitter_composition(
     adata,
@@ -341,20 +931,23 @@ def neurotransmitter_composition(
 ):
     """
     Plots the composition of recovered nuclei by neurotransmitter type, with error bars and per-sample dots.
-    
-    Parameters:
-        adata (AnnData): The annotated data object.
-        neurotransmitter_col (str): Column in .obs indicating neurotransmitter class.
-        color_col (str): Column in .obs with color codes for neurotransmitter classes.
-        sample_col (str): Column in .obs with sample IDs.
+    Replaces missing or empty neurotransmitter labels with "Unmapped", and assigns default gray if color is missing.
     
     Returns:
         pd.DataFrame: Dataframe with average and std percentage per neurotransmitter.
     """
+    obs_df = adata.obs.copy()
 
-    obs_df = adata.obs
+    # Ensure "Unmapped" is a valid category if column is categorical
+    if pd.api.types.is_categorical_dtype(obs_df[neurotransmitter_col]):
+        if "Unmapped" not in obs_df[neurotransmitter_col].cat.categories:
+            obs_df[neurotransmitter_col] = obs_df[neurotransmitter_col].cat.add_categories("Unmapped")
 
-    # Group and compute percentages per sample
+    # Replace missing or blank values
+    obs_df[neurotransmitter_col] = obs_df[neurotransmitter_col].fillna("Unmapped")
+    obs_df.loc[obs_df[neurotransmitter_col].astype(str).str.strip() == "", neurotransmitter_col] = "Unmapped"
+
+    # Count per neurotransmitter per sample
     sample_class_counts = obs_df.groupby([sample_col, neurotransmitter_col]).size().unstack(fill_value=0)
     sample_class_percentage = sample_class_counts.div(sample_class_counts.sum(axis=1), axis=0) * 100
 
@@ -365,15 +958,25 @@ def neurotransmitter_composition(
     avg_class_percentage = avg_class_percentage.loc[sorted_indices]
     std_class_percentage = std_class_percentage.loc[sorted_indices]
 
-    # Get class colors
-    class_colors = obs_df.groupby(neurotransmitter_col)[color_col].first().reindex(sorted_indices)
+    # Get class colors and sanitize
+    class_colors = (
+        obs_df.groupby(neurotransmitter_col)[color_col]
+        .first()
+        .reindex(sorted_indices)
+        .astype(str)  # force to string to catch all NaNs
+        .replace("nan", "#A9A9A9")  # replace 'nan' string with gray
+    )
 
     # Plot
     fig, ax = plt.subplots(figsize=(10, 10))
-    bars = ax.barh(avg_class_percentage.index, avg_class_percentage, 
-                   xerr=std_class_percentage, color=class_colors, capsize=5)
+    ax.barh(
+        avg_class_percentage.index,
+        avg_class_percentage.values,
+        xerr=std_class_percentage,
+        color=class_colors.values,
+        capsize=5
+    )
 
-    # Add dots per sample
     for class_name in avg_class_percentage.index:
         x_values = sample_class_percentage[class_name]
         ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
@@ -396,6 +999,102 @@ def neurotransmitter_composition(
         'Average_Percentage': avg_class_percentage.values,
         'Std_Dev': std_class_percentage.values
     })
+
+
+# FIGURE 1G-2: COMPOSITION OF RECOVERED NUCLEI ACROSS NEUROTRANSMITTERS (ABSOLUTE, LOG SCALE)
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import numpy as np
+
+def neurotransmitter_composition_absolute(
+    adata,
+    neurotransmitter_col='neurotransmitter',
+    color_col='neurotransmitter_color',
+    sample_col='Sample_ID'
+):
+    """
+    Plots the composition of recovered nuclei by neurotransmitter type using absolute counts (log scale).
+    
+    Parameters:
+        adata (AnnData): The annotated data object.
+        neurotransmitter_col (str): Column in .obs indicating neurotransmitter class.
+        color_col (str): Column in .obs with color codes for neurotransmitter classes.
+        sample_col (str): Column in .obs with sample IDs.
+    
+    Returns:
+        pd.DataFrame: Dataframe with average and std counts per neurotransmitter.
+    """
+    obs_df = adata.obs.copy()
+
+    # Ensure "Unmapped" is a valid category if column is categorical
+    if pd.api.types.is_categorical_dtype(obs_df[neurotransmitter_col]):
+        if "Unmapped" not in obs_df[neurotransmitter_col].cat.categories:
+            obs_df[neurotransmitter_col] = obs_df[neurotransmitter_col].cat.add_categories("Unmapped")
+
+    # Replace missing or blank neurotransmitter labels with "Unmapped"
+    obs_df[neurotransmitter_col] = obs_df[neurotransmitter_col].fillna("Unmapped")
+    obs_df.loc[obs_df[neurotransmitter_col].astype(str).str.strip() == "", neurotransmitter_col] = "Unmapped"
+
+    # Count nuclei per neurotransmitter per sample
+    sample_class_counts = obs_df.groupby([sample_col, neurotransmitter_col]).size().unstack(fill_value=0)
+
+    # Compute mean and std
+    avg_class_counts = sample_class_counts.mean()
+    std_class_counts = sample_class_counts.std()
+
+    # Sort descending by mean
+    sorted_indices = avg_class_counts.sort_values(ascending=False).index
+    avg_class_counts = avg_class_counts.loc[sorted_indices]
+    std_class_counts = std_class_counts.loc[sorted_indices]
+
+    # Get and clean class colors
+    class_colors = (
+        obs_df.groupby(neurotransmitter_col)[color_col]
+        .first()
+        .reindex(sorted_indices)
+        .astype(str)
+        .replace("nan", "#A9A9A9")  # gray for any missing color
+    )
+
+    # Plot
+    fig, ax = plt.subplots(figsize=(10, 10))
+    ax.barh(
+        avg_class_counts.index,
+        avg_class_counts.values,
+        xerr=std_class_counts,
+        color=class_colors.values,
+        capsize=5
+    )
+
+    # Per-sample scatter points
+    for class_name in avg_class_counts.index:
+        x_values = sample_class_counts[class_name]
+        ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
+
+    #handles = [plt.Rectangle((0, 0), 1, 1, color=color) for color in class_colors]
+    #ax.legend(handles, avg_class_counts.index, title='Neurotransmitter Name', loc='best')
+
+    ax.set_xlabel('Nuclei Count (log scale)')
+    ax.set_ylabel('Neurotransmitter')
+    ax.set_title('Composition of Recovered Nuclei by Neurotransmitter (Absolute)')
+    ax.set_xscale("log")
+    ax.invert_yaxis()
+
+    plt.tight_layout()
+    plt.tick_params(axis='y', labelleft=True)
+    plt.savefig("manuscript_1g_absolute.svg", format="svg", bbox_inches="tight")
+    plt.show()
+
+    return pd.DataFrame({
+        'Neurotransmitter': avg_class_counts.index,
+        'Average_Count': avg_class_counts.values,
+        'Std_Dev': std_class_counts.values
+    })
+
+
+
+
 
 ### ----- FIGURE 2: UMIS AND FEATURES ACROSS SAMPLES, TREATMENTS, AND CLASSES ----- ###
 
@@ -2199,7 +2898,7 @@ def go_class(
     plt.savefig("manuscript_6b.svg", format="svg")
     plt.show()
 
-# ----- EXTRA FIGURES ----- #
+# ----- FIGURE 7: ADRENERGIC RECEPTOR SUBTYPE DIFFERENTIAL EXPRESSION ----- #
 
 # FIGURE 7A: INDIVIDUAL DIFFERENTIAL GENE EXPRESSION BY TREATMENT ACROSS MAJOR BRAIN REGIONS (VIOLIN)
 
@@ -2491,7 +3190,7 @@ def individual_gene_expression_class_heatmap(adata, gene_names, selected_classes
         plt.savefig(f"heatmap_{gene_name}_celltypes_withstars.svg", format="svg")
         plt.show()
 
-# FIGURE 7D: COMBINED INDIVIDUAL GENE EXPRESSION PLOTS
+# FIGURE 7D: COMBINED INDIVIDUAL GENE EXPRESSION HEATMAPS
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -2591,7 +3290,7 @@ def combined_gene_expression_plots(
         plt.savefig(f"combined_heatmap_{gene_name}.svg", format="svg")
         plt.show()
 
-# FIGURE 7E: PERCENT EXPRESSING ABOVE THRESHOLD
+# FIGURE 7E: TABULATED DIFFERENTIAL GENE EXPRESSION BY ADRENERGIC RECEPTOR SUBTYPE EXPRESSION STATUS
 
 def percent_nuclei_summary(adata, gene_name, exp_threshold):
     """
