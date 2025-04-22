@@ -444,34 +444,35 @@ def region_composition_absolute(
     region_col='region_of_interest_acronym',
     color_col='region_of_interest_color',
     sample_col='Sample_ID',
-    exclude_region=None,
     class_col='class_name',
-    exclude_class=None
+    exclude_class=None,
+    exclude_region=None
 ):
     """
-    Plots the composition of recovered nuclei by brain region using absolute counts with a log-scale x-axis.
-    Can combine unique + multi registrations and optionally exclude specific regions or classes.
+    Plots the composition of recovered nuclei by major brain region 
+    using absolute counts (not percentages) with a log-scale x-axis.
+    For 'multi', combines counts from both 'multi' and 'unique' registrations per region.
 
     Parameters:
-    - exclude_region (str or list): Region(s) to exclude from the analysis.
-    - exclude_class (str or list): Class name(s) to exclude from analysis (based on `class_col`).
-    - class_col (str): Column in .obs containing class labels.
+    - exclude_class (str or list): Class name(s) to exclude (from class_col)
+    - exclude_region (str or list): Region name(s) to exclude (from region_col)
     """
-    # === Normalize exclusion inputs ===
-    if isinstance(exclude_region, str):
-        exclude_region = [exclude_region]
-    if exclude_region is None:
-        exclude_region = []
-
+    # Normalize inputs
     if isinstance(exclude_class, str):
         exclude_class = [exclude_class]
     if exclude_class is None:
         exclude_class = []
 
-    # === Filter adata by class before processing ===
+    if isinstance(exclude_region, str):
+        exclude_region = [exclude_region]
+    if exclude_region is None:
+        exclude_region = []
+
+    # Filter out excluded classes
     adata = adata[~adata.obs[class_col].isin(exclude_class)].copy()
 
     if registration_category == 'multi':
+        # === Unique-mapped ===
         adata_unique = adata[adata.obs[roi_col] == 'unique'].copy()
         unique_counts = (
             adata_unique.obs.groupby([sample_col, region_col])
@@ -479,6 +480,7 @@ def region_composition_absolute(
             .unstack(fill_value=0)
         )
 
+        # === Multi-mapped (expanded) ===
         adata_multi = adata[adata.obs[roi_col] == 'multi'].copy()
         expanded_rows = []
         for _, row in adata_multi.obs.iterrows():
@@ -496,26 +498,36 @@ def region_composition_absolute(
             .unstack(fill_value=0)
         )
 
+        # === Combine counts ===
         combined_counts = unique_counts.add(multi_counts, fill_value=0)
-        combined_counts = combined_counts.drop(columns=exclude_region, errors='ignore')
 
+        # === Compute stats ===
         avg_class_counts = combined_counts.mean()
         std_class_counts = combined_counts.std()
 
+        # === Region colors ===
         region_color_map = adata_unique.obs[[region_col, color_col]].dropna().drop_duplicates()
         region_color_dict = dict(zip(region_color_map[region_col], region_color_map[color_col]))
         class_colors = pd.Series(region_color_dict).reindex(avg_class_counts.index)
 
+        # === Filter valid classes ===
         valid_classes = class_colors.dropna().index
         avg_class_counts = avg_class_counts.loc[valid_classes]
         std_class_counts = std_class_counts.loc[valid_classes]
         class_colors = class_colors.loc[valid_classes]
 
+        # === Exclude specific regions ===
+        avg_class_counts = avg_class_counts.drop(exclude_region, errors='ignore')
+        std_class_counts = std_class_counts.drop(exclude_region, errors='ignore')
+        class_colors = class_colors.drop(exclude_region, errors='ignore')
+
+        # === Sort ===
         sorted_indices = avg_class_counts.sort_values(ascending=False).index
         avg_class_counts = avg_class_counts.loc[sorted_indices]
         std_class_counts = std_class_counts.loc[sorted_indices]
         class_colors = class_colors.loc[sorted_indices]
 
+        # === Plot ===
         fig, ax = plt.subplots(figsize=(10, 0.5 * len(avg_class_counts) + 3))
         ax.barh(
             avg_class_counts.index,
@@ -543,6 +555,7 @@ def region_composition_absolute(
 
         return pd.DataFrame({'ROI': avg_class_counts.index, 'Nuclei_Count': avg_class_counts.values})
 
+    # === Unique-only path ===
     else:
         adata_sub = adata[adata.obs[roi_col] == 'unique'].copy()
         obs_df = adata_sub.obs[~adata_sub.obs[region_col].isin(exclude_region)].copy()
@@ -562,17 +575,18 @@ def region_composition_absolute(
         std_class_counts = std_class_counts.loc[sorted_indices]
         class_colors = class_colors.loc[sorted_indices]
 
+        # Add average multi/none bars
         sample_ids = adata.obs[sample_col].unique()
         multi_counts = adata[adata.obs[roi_col] == 'multi'].obs[sample_col].value_counts().reindex(sample_ids, fill_value=0)
-        none_counts = adata[adata.obs[roi_col] == 'none'].obs[sample_col].value_counts().reindex(sample_ids, fill_value=0)
+        #none_counts = adata[adata.obs[roi_col] == 'none'].obs[sample_col].value_counts().reindex(sample_ids, fill_value=0)
 
-        avg_class_counts['multi (avg)'] = multi_counts.mean()
-        std_class_counts['multi (avg)'] = multi_counts.std()
-        class_colors['multi (avg)'] = '#D3D3D3'
+        avg_class_counts['ROI Nonspecific'] = multi_counts.mean()
+        std_class_counts['ROI Nonspecific'] = multi_counts.std()
+        class_colors['ROI Nonspecific'] = '#D3D3D3'
 
-        avg_class_counts['none (avg)'] = none_counts.mean()
-        std_class_counts['none (avg)'] = none_counts.std()
-        class_colors['none (avg)'] = '#A9A9A9'
+        #avg_class_counts['none (avg)'] = none_counts.mean()
+        #std_class_counts['none (avg)'] = none_counts.std()
+        #class_colors['none (avg)'] = '#A9A9A9'
 
         nuclei_df = pd.DataFrame({'ROI': avg_class_counts.index, 'Nuclei_Count': avg_class_counts.values})
 
@@ -589,6 +603,9 @@ def region_composition_absolute(
             if class_name in sample_class_counts.columns:
                 x_values = sample_class_counts[class_name]
                 ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
+            elif class_name == 'ROI Nonspecific':
+                 x_values = multi_counts
+                 ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
 
         ax.set_xscale("log")
         ax.set_xlabel('Nuclei Count (log scale)')
@@ -840,7 +857,10 @@ def region_composition_all_labels_absolute(
     roi_col='roi_registration_category',
     region_col='region_of_interest_acronym',
     color_col='region_of_interest_color',
-    sample_col='Sample_ID'
+    sample_col='Sample_ID',
+    class_col='class_name',
+    exclude_class=None,
+    exclude_region=None
 ):
     """
     Plots the composition of recovered nuclei by brain region using absolute counts
@@ -852,10 +872,27 @@ def region_composition_all_labels_absolute(
         region_col (str): Column in .obs with region of interest acronyms.
         color_col (str): Column in .obs with color values for each region.
         sample_col (str): Column in .obs with sample IDs.
+        class_col (str): Column in .obs containing class labels.
+        exclude_class (str or list): Class name(s) to exclude from analysis.
+        exclude_region (str or list): Region(s) to exclude from final plot.
 
     Returns:
         pd.DataFrame: Nuclei count per region of interest, including 'Multi' and 'None'.
     """
+    # Normalize exclude_class and exclude_region to lists
+    if isinstance(exclude_class, str):
+        exclude_class = [exclude_class]
+    if exclude_class is None:
+        exclude_class = []
+
+    if isinstance(exclude_region, str):
+        exclude_region = [exclude_region]
+    if exclude_region is None:
+        exclude_region = []
+
+    # Exclude specified classes
+    adata = adata[~adata.obs[class_col].isin(exclude_class)].copy()
+
     # Subset the data
     data_u = adata[adata.obs[roi_col] == 'unique'].copy()
     data_m = adata[adata.obs[roi_col] == 'multi'].copy()
@@ -882,6 +919,10 @@ def region_composition_all_labels_absolute(
 
     # Compute absolute counts from unique + expanded multi
     combined_obs = pd.concat([obs_df_u, expanded_obs_df_m], axis=0)
+
+    # Exclude specified regions before counting
+    combined_obs = combined_obs[~combined_obs[region_col].isin(exclude_region)]
+
     region_counts = combined_obs[region_col].value_counts()
 
     # Sort and filter colors
@@ -915,6 +956,8 @@ def region_composition_all_labels_absolute(
         "ROI": region_counts.index,
         "Nuclei_Count": region_counts.values
     })
+
+
 
 
 # FIGURE 1G-1: COMPOSITION OF RECOVERED NUCLEI ACROSS NEUROTRANSMITTERS
@@ -1011,53 +1054,63 @@ def neurotransmitter_composition_absolute(
     adata,
     neurotransmitter_col='neurotransmitter',
     color_col='neurotransmitter_color',
-    sample_col='Sample_ID'
+    sample_col='Sample_ID',
+    class_col='class_name',
+    exclude_class=None,
+    exclude_neurotransmitter=None
 ):
     """
     Plots the composition of recovered nuclei by neurotransmitter type using absolute counts (log scale).
-    
-    Parameters:
-        adata (AnnData): The annotated data object.
-        neurotransmitter_col (str): Column in .obs indicating neurotransmitter class.
-        color_col (str): Column in .obs with color codes for neurotransmitter classes.
-        sample_col (str): Column in .obs with sample IDs.
-    
-    Returns:
-        pd.DataFrame: Dataframe with average and std counts per neurotransmitter.
+    Filters out missing or 'Unmapped' neurotransmitters.
     """
     obs_df = adata.obs.copy()
 
-    # Ensure "Unmapped" is a valid category if column is categorical
+    # === Normalize exclusion inputs ===
+    if isinstance(exclude_class, str):
+        exclude_class = [exclude_class]
+    if exclude_class is None:
+        exclude_class = []
+
+    if isinstance(exclude_neurotransmitter, str):
+        exclude_neurotransmitter = [exclude_neurotransmitter]
+    if exclude_neurotransmitter is None:
+        exclude_neurotransmitter = []
+
+    # === Exclude specified classes ===
+    obs_df = obs_df[~obs_df[class_col].isin(exclude_class)]
+
+    # === Fix categorical issue and fill "Unmapped" ===
     if pd.api.types.is_categorical_dtype(obs_df[neurotransmitter_col]):
         if "Unmapped" not in obs_df[neurotransmitter_col].cat.categories:
-            obs_df[neurotransmitter_col] = obs_df[neurotransmitter_col].cat.add_categories("Unmapped")
+            obs_df[neurotransmitter_col] = obs_df[neurotransmitter_col].cat.add_categories(["Unmapped"])
 
-    # Replace missing or blank neurotransmitter labels with "Unmapped"
     obs_df[neurotransmitter_col] = obs_df[neurotransmitter_col].fillna("Unmapped")
     obs_df.loc[obs_df[neurotransmitter_col].astype(str).str.strip() == "", neurotransmitter_col] = "Unmapped"
 
-    # Count nuclei per neurotransmitter per sample
+    # === Exclude 'Unmapped' and user-defined exclusions ===
+    obs_df = obs_df[~obs_df[neurotransmitter_col].isin(["Unmapped", ""] + exclude_neurotransmitter)]
+
+    # === Count nuclei per neurotransmitter per sample ===
     sample_class_counts = obs_df.groupby([sample_col, neurotransmitter_col]).size().unstack(fill_value=0)
 
-    # Compute mean and std
     avg_class_counts = sample_class_counts.mean()
     std_class_counts = sample_class_counts.std()
 
-    # Sort descending by mean
-    sorted_indices = avg_class_counts.sort_values(ascending=False).index
-    avg_class_counts = avg_class_counts.loc[sorted_indices]
-    std_class_counts = std_class_counts.loc[sorted_indices]
+    # === Drop any neurotransmitter with 0 count across all samples ===
+    nonzero = avg_class_counts[avg_class_counts > 0].sort_values(ascending=False)
+    avg_class_counts = avg_class_counts.loc[nonzero.index]
+    std_class_counts = std_class_counts.loc[nonzero.index]
 
-    # Get and clean class colors
+    # === Get colors ===
     class_colors = (
         obs_df.groupby(neurotransmitter_col)[color_col]
         .first()
-        .reindex(sorted_indices)
+        .reindex(avg_class_counts.index)
         .astype(str)
-        .replace("nan", "#A9A9A9")  # gray for any missing color
+        .fillna("#A9A9A9")
     )
 
-    # Plot
+    # === Plot ===
     fig, ax = plt.subplots(figsize=(10, 10))
     ax.barh(
         avg_class_counts.index,
@@ -1067,13 +1120,9 @@ def neurotransmitter_composition_absolute(
         capsize=5
     )
 
-    # Per-sample scatter points
-    for class_name in avg_class_counts.index:
-        x_values = sample_class_counts[class_name]
-        ax.scatter(x_values, [class_name] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
-
-    #handles = [plt.Rectangle((0, 0), 1, 1, color=color) for color in class_colors]
-    #ax.legend(handles, avg_class_counts.index, title='Neurotransmitter Name', loc='best')
+    for nt in avg_class_counts.index:
+        x_values = sample_class_counts[nt]
+        ax.scatter(x_values, [nt] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
 
     ax.set_xlabel('Nuclei Count (log scale)')
     ax.set_ylabel('Neurotransmitter')
@@ -1164,46 +1213,69 @@ def umi_feature_sample(adata, umi_min=1000, umi_max=30000):
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-def umi_feature_treatment(adata, umi_min=1000, umi_max=30000):
+def umi_feature_treatment(
+    adata,
+    stim_treat,
+    inhib_treat,
+    controls,
+    umi_min=1000,
+    umi_max=30000,
+):
     """
-    Plots violin plots for total_UMIs and nFeature_RNA by Treatment,
-    filtered by UMI thresholds.
+    Plots violin plots for total_UMIs and nFeature_RNA by treatment category,
+    combining specified controls into one group.
 
     Parameters:
     - adata: AnnData object
     - umi_min: minimum total_UMIs for filtering
     - umi_max: maximum total_UMIs for filtering
+    - stim_treat: string for the stimulation treatment (e.g., Gq+CNO)
+    - inhib_treat: string for the inhibition treatment (e.g., Gi+CNO)
+    - controls: list of control treatment strings to be merged into one group
     """
 
     # Treatment color map
     treatment_colors = {
-    'RL-LC-Gi-DREADD+CNO': 'indianred',
-    'RL-LC-Gi-DREADD+Saline': 'gray',
-    'RL-LC-Gq-DREADD+CNO': 'green',
-    'RL-LC-Gq-DREADD+Saline': 'gray',
-    'RL-LC-PBS+Saline': 'gray'
+        inhib_treat: 'indianred',
+        stim_treat: 'green',
+        'Combined Saline Control': 'gray'
     }
 
-    # Filter the data
+    # Filter and copy the data
     filtered_adata = adata[
         (adata.obs['total_UMIs'] >= umi_min) &
         (adata.obs['total_UMIs'] <= umi_max)
-    ]
+    ].copy()
 
-    # Plot total_UMIs
-    plt.figure(figsize=(12, 6))
+    # Create a combined treatment column
+    def label_treatment(treat):
+        if treat == stim_treat:
+            return stim_treat
+        elif treat == inhib_treat:
+            return inhib_treat
+        elif treat in controls:
+            return 'Combined Saline Control'
+        else:
+            return 'Other'
+
+    filtered_adata.obs['Treatment_combined'] = filtered_adata.obs['Treatment'].apply(label_treatment)
+
+    # Filter out any "Other" treatments not relevant to plot
+    filtered_adata = filtered_adata[filtered_adata.obs['Treatment_combined'] != 'Other']
+
+    # === Plot total_UMIs ===
+    plt.figure(figsize=(12, 12))
     sns.violinplot(
-        x='Treatment', y='total_UMIs',
+        x='Treatment_combined', y='total_UMIs',
         data=filtered_adata.obs,
-        hue='Treatment', inner=None, dodge=False,
+        hue='Treatment_combined', inner=None, dodge=False,
         palette=treatment_colors, bw=0.1, width=0.5
     )
     sns.stripplot(
-        x='Treatment', y='total_UMIs',
+        x='Treatment_combined', y='total_UMIs',
         data=filtered_adata.obs,
         color='black', dodge=True, jitter=0.4, size=0, alpha=0.6
     )
-
     plt.xticks(rotation=45, ha='right')
     plt.yscale("log")
     plt.ylim(100, 35000)
@@ -1211,26 +1283,26 @@ def umi_feature_treatment(adata, umi_min=1000, umi_max=30000):
     plt.savefig("manuscript_2b-1.svg", format="svg")
     plt.show()
 
-    # Plot nFeature_RNA
-    plt.figure(figsize=(12, 6))
+    # === Plot nFeature_RNA ===
+    plt.figure(figsize=(12, 12))
     sns.violinplot(
-        x='Treatment', y='nFeature_RNA',
+        x='Treatment_combined', y='nFeature_RNA',
         data=filtered_adata.obs,
-        hue='Treatment', inner=None, dodge=False,
+        hue='Treatment_combined', inner=None, dodge=False,
         palette=treatment_colors, bw=0.1
     )
     sns.stripplot(
-        x='Treatment', y='nFeature_RNA',
+        x='Treatment_combined', y='nFeature_RNA',
         data=filtered_adata.obs,
         color='black', dodge=True, jitter=0.4, size=0, alpha=0.6
     )
-
     plt.xticks(rotation=45, ha='right')
     plt.yscale("log")
     plt.ylim(100, 10000)
     plt.tight_layout()
     plt.savefig("manuscript_2b-2.svg", format="svg")
     plt.show()
+
 
 # FIGURE 2C: UMIS AND FEATURES ACROSS CLASSES
 
