@@ -1557,6 +1557,7 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 from scipy.stats import ttest_ind
+from adjustText import adjust_text
 
 def global_pseudo_bulk_deg(
     adata,
@@ -1565,11 +1566,13 @@ def global_pseudo_bulk_deg(
     logfc_threshold=2,
     pval_threshold=0.05,
     sample_col='Sample_ID',
-    treatment_col='Treatment'
+    treatment_col='Treatment',
+    n_genes_p=5,
+    n_genes_lfchange=5
 ):
     """
     Performs pseudobulk differential expression between experimental and control treatments
-    and plots a volcano plot.
+    and plots a volcano plot with top gene callouts.
 
     Parameters:
     - adata: AnnData object (assumes raw counts in .X and treatment/sample metadata in .obs)
@@ -1579,36 +1582,29 @@ def global_pseudo_bulk_deg(
     - pval_threshold: p-value threshold for significance
     - sample_col: name of obs column containing sample IDs
     - treatment_col: name of obs column containing treatment labels
+    - n_genes_p: number of top genes to annotate by p-value
+    - n_genes_lfchange: number of top genes to annotate by absolute log2 fold change
     """
 
-    # Pseudobulk aggregation by sample
     pseudo_bulk = adata.to_df().groupby(adata.obs[sample_col]).sum()
-
-    # Build treatment metadata
     metadata = adata.obs[[sample_col, treatment_col]].drop_duplicates().set_index(sample_col)
     meta = metadata.loc[pseudo_bulk.index]
 
-    # Identify experimental and control sample groups
     group1 = meta[meta[treatment_col] == exp_treatment].index
     group2 = meta[meta[treatment_col].isin(control_treatments)].index
 
     print(f"Samples in treatment: {len(group1)}")
     print(f"Samples in control: {len(group2)}")
 
-    # Subset pseudobulk expression
     expr1 = pseudo_bulk.loc[group1]
     expr2 = pseudo_bulk.loc[group2]
 
-    # Differential expression analysis
-    pvals = []
-    logfc = []
-
+    pvals, logfc = [], []
     for gene in pseudo_bulk.columns:
-        x = expr1[gene]
-        y = expr2[gene]
+        x, y = expr1[gene], expr2[gene]
         stat, pval = ttest_ind(x, y, equal_var=False)
         pvals.append(pval)
-        logfc.append(np.log2((x.mean() + 1e-6) / (y.mean() + 1e-6)))  # avoid log(0)
+        logfc.append(np.log2((x.mean() + 1e-6) / (y.mean() + 1e-6)))
 
     volcano_df = pd.DataFrame({
         'gene': pseudo_bulk.columns,
@@ -1618,9 +1614,8 @@ def global_pseudo_bulk_deg(
         'significant': (np.abs(logfc) > logfc_threshold) & (np.array(pvals) < pval_threshold)
     })
 
-    # Volcano plot
-    plt.figure(figsize=(10, 6))
-    sns.scatterplot(
+    plt.figure(figsize=(5, 5))
+    ax = sns.scatterplot(
         data=volcano_df,
         x='logFC',
         y='-log10(pval)',
@@ -1636,6 +1631,32 @@ def global_pseudo_bulk_deg(
     plt.axvline(x=-logfc_threshold, linestyle='--', color='black')
     plt.axhline(y=-np.log10(pval_threshold), linestyle='--', color='black')
 
+    # Only consider significant genes for labeling
+    sig_volcano_df = volcano_df[volcano_df['significant']]
+
+    # Label top genes by p-value and absolute logFC within significant genes
+    top_p = sig_volcano_df.nsmallest(n_genes_p, 'pval')
+    top_lfc = sig_volcano_df.loc[sig_volcano_df['logFC'].abs().sort_values(ascending=False).index].drop_duplicates('gene').head(n_genes_lfchange)
+    labeled_genes = pd.concat([top_p, top_lfc]).drop_duplicates('gene')
+
+    texts = []
+    for _, row in labeled_genes.iterrows():
+        texts.append(
+            ax.text(
+                row['logFC'],
+                row['-log10(pval)'],
+                row['gene'],
+                fontsize=8,
+                ha='right' if row['logFC'] < 0 else 'left',
+                va='bottom'
+            )
+        )
+
+    adjust_text(texts, 
+                expand_points=(1.2, 1.4), 
+                expand_text=(1.2, 1.4),
+                arrowprops=dict(arrowstyle='-', lw=0.5, color='black'))
+
     plt.title(f"Global DEG: {exp_treatment} vs Controls")
     plt.xlabel("log2 Fold Change")
     plt.ylabel("-log10 p-value")
@@ -1644,6 +1665,7 @@ def global_pseudo_bulk_deg(
     plt.show()
 
     return volcano_df
+
 
 # FIGURE 3B: PSEUDO BULK DEG BY TREATMENT ACROSS CLASSES
 
@@ -1980,12 +2002,13 @@ def deg_class_summary(
     class_colors = adata.obs.groupby(class_col)[color_col].first().reindex(deg_counts_df[class_col])
 
     # Plot
-    plt.figure(figsize=(12, 6))
+    plt.figure(figsize=(12, 3))
     plt.bar(deg_counts_df[class_col], deg_counts_df['DEG_count'], color=class_colors)
 
     plt.title(f'({exp_treatment} vs Controls)')
-    plt.ylim(0, 75)
-    plt.xticks(rotation=90)
+    plt.ylim(0, 40)
+    plt.xticks([])
+    plt.tick_params(bottom=False)
     plt.tight_layout()
     plt.savefig("manuscript_4a-1.svg", format="svg")
     plt.show()
@@ -2079,6 +2102,7 @@ def region_proportion_class(
     plt.ylabel('Brain Region')
     plt.tick_params(axis='x', labelbottom=True)
     plt.tick_params(axis='y', labelleft=False)
+    plt.xticks([])
     plt.legend(
         bbox_to_anchor=(1.05, 1),
         loc='upper left',
@@ -2163,9 +2187,9 @@ def treatment_proportion_class(
     plt.bar(pivoted.index, pivoted['Control_Proportion'],
             bottom=pivoted['Exp_Proportion'], label='All Saline Controls', color='gray')
 
-    plt.xticks(rotation=90)
+    plt.xticks(rotation=45, ha='right')
     plt.xlabel('Class')
-    plt.ylabel('Proportion')
+    plt.ylabel('Treatment')
     plt.legend()
     plt.tight_layout()
     plt.savefig("manuscript_4a-3.svg", format='svg')
@@ -2291,10 +2315,10 @@ def deg_neurotransmitter_summary(
     plt.figure(figsize=(12, 4))
     plt.bar(deg_df['neurotransmitter'], deg_df['n_DEGs'], color=deg_df['color'])
 
-    plt.xlabel('Neurotransmitter Type')
     plt.ylabel('Number of DEGs')
     plt.title('Number of Differentially Expressed Genes by Neurotransmitter\n(Gq-DREADD+CNO vs Saline)')
-    plt.xticks(rotation=45, ha='right')
+    plt.xticks([])
+    plt.tick_params(bottom=False)
     plt.tight_layout()
     plt.savefig("manuscript_4b-1.svg", format="svg")
     plt.show()
@@ -2388,9 +2412,9 @@ def region_proportion_neurotransmitter(
         )
         bottom_values += pivoted_normalized[region_name].values
 
-    plt.xticks(rotation=90)
+    plt.xticks([])
     plt.ylabel('Brain Region Proportion')
-    plt.tick_params(axis='x', labelbottom=True)
+    plt.tick_params(axis='x', labelbottom=False)
     plt.tick_params(axis='y', labelleft=False)
     plt.legend(
         bbox_to_anchor=(1.05, 1),
@@ -2398,6 +2422,7 @@ def region_proportion_neurotransmitter(
         fontsize='small',
         title='Region of Interest'
     )
+    plt.tick_params(bottom=False)
     plt.tight_layout()
     plt.savefig("manuscript_4b-2.svg", format='svg')
     plt.show()
@@ -2471,7 +2496,7 @@ def treatment_proportion_neurotransmitter(
     pivoted = pivoted.sort_index()
 
     # Plot
-    plt.figure(figsize=(12, 3))
+    plt.figure(figsize=(12, 4))
     plt.bar(
         pivoted.index,
         pivoted['Exp_proportion'],
@@ -2486,7 +2511,7 @@ def treatment_proportion_neurotransmitter(
         color='gray'
     )
 
-    plt.xticks(rotation=90)
+    plt.xticks(rotation=45, ha='right')
     plt.xlabel('Neurotransmitter')
     plt.ylabel('Proportion')
     plt.legend()
