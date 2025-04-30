@@ -1387,7 +1387,7 @@ def umi_feature_class(
     class_colors['All Glia'] = 'black'
 
     # === Plot total_UMIs ===
-    plt.figure(figsize=(12, 12))
+    plt.figure(figsize=(12, 3))
     sns.violinplot(
         x=class_col, y='total_UMIs',
         data=combined_df,
@@ -1409,7 +1409,7 @@ def umi_feature_class(
     plt.show()
 
     # === Plot nFeature_RNA ===
-    plt.figure(figsize=(12, 12))
+    plt.figure(figsize=(12, 3))
     sns.violinplot(
         x=class_col, y='nFeature_RNA',
         data=combined_df,
@@ -1905,7 +1905,9 @@ def deg_class_summary(
     color_col='class_color',
     logfc_threshold=2,
     pval_threshold=0.05,
-    confidence_label='Unmapped'
+    confidence_label='Unmapped',
+    logscale=False,
+    exclude_class=None
 ):
     """
     Count differentially expressed genes by class with Scanpy's rank_genes_groups and plot a bar chart.
@@ -1920,19 +1922,25 @@ def deg_class_summary(
     - logfc_threshold: absolute log2 fold change threshold
     - pval_threshold: adjusted p-value threshold
     - confidence_label: string label to exclude low-confidence cells (e.g. "Unmapped")
+    - logscale: bool, whether to use log scale on the y-axis
+    - exclude_class: class or list of classes to exclude from analysis
 
     Returns:
     - deg_counts_df: DataFrame with DEG counts and processing status per class
     """
+    
+    if isinstance(exclude_class, str):
+        exclude_class = [exclude_class]
+    elif exclude_class is None:
+        exclude_class = []
 
     results = []
 
     for subclass in adata.obs[class_col].unique():
-        if subclass == confidence_label:
+        if subclass == confidence_label or subclass in exclude_class:
             continue
 
         adata_subclass = adata[adata.obs[class_col] == subclass]
-
         adata_subset = adata_subclass[adata_subclass.obs[treatment_col].isin(
             [exp_treatment] + control_treatments
         )]
@@ -1956,7 +1964,6 @@ def deg_class_summary(
             continue
 
         try:
-            # Collapse treatment labels
             adata_subset.obs['Treatment_collapsed'] = adata_subset.obs[treatment_col].replace(
                 {t: 'Control' for t in control_treatments}
             ).astype(str)
@@ -1993,12 +2000,10 @@ def deg_class_summary(
                 'status': f'Error: {str(e)}'
             })
 
-    # Results DataFrame
     deg_counts_df = pd.DataFrame(results)
     deg_counts_df = deg_counts_df[deg_counts_df[class_col] != confidence_label]
     deg_counts_df = deg_counts_df.sort_values(class_col)
 
-    # Match class colors
     class_colors = adata.obs.groupby(class_col)[color_col].first().reindex(deg_counts_df[class_col])
 
     # Plot
@@ -2006,7 +2011,10 @@ def deg_class_summary(
     plt.bar(deg_counts_df[class_col], deg_counts_df['DEG_count'], color=class_colors)
 
     plt.title(f'({exp_treatment} vs Controls)')
-    plt.ylim(0, 40)
+    if logscale:
+        plt.yscale('log')
+    else:
+        plt.ylim(0, 10)
     plt.xticks([])
     plt.tick_params(bottom=False)
     plt.tight_layout()
@@ -2014,6 +2022,8 @@ def deg_class_summary(
     plt.show()
 
     return deg_counts_df
+
+
 
 # Figure 4A-2: Breakdown of nuclei by major brain region across classes
 
@@ -2037,12 +2047,16 @@ def region_proportion_class(
     - class_col: column in .obs with cell class labels
     - region_col: column in .obs with brain region labels
     - region_color_col: column in .obs with region-specific color codes
-    - exclude_class: class label to exclude (e.g. "low_conf")
-    - output_filename: filename to save the figure (SVG)
+    - exclude_class: class or list of classes to exclude
 
     Returns:
     - pivoted DataFrame of normalized region proportions by class
     """
+
+    if isinstance(exclude_class, str):
+        exclude_class = [exclude_class]
+    elif exclude_class is None:
+        exclude_class = []
 
     # Count nuclei by class and region
     nuclei_counts = (
@@ -2053,12 +2067,12 @@ def region_proportion_class(
 
     # Remove excluded classes and missing regions
     nuclei_counts = nuclei_counts[
-        (nuclei_counts[class_col] != exclude_class) &
+        (~nuclei_counts[class_col].isin(exclude_class)) &
         (~nuclei_counts[region_col].isna())
     ]
 
     # Ensure all class-region combinations are present
-    all_classes = adata.obs[class_col].unique()
+    all_classes = [c for c in adata.obs[class_col].unique() if c not in exclude_class]
     all_regions = adata.obs[region_col].unique()
     all_combinations = pd.MultiIndex.from_product(
         [all_classes, all_regions],
@@ -2076,8 +2090,7 @@ def region_proportion_class(
     pivoted = nuclei_counts.pivot(index=class_col, columns=region_col, values='Nuclei_Count').fillna(0)
     pivoted_normalized = pivoted.div(pivoted.sum(axis=1), axis=0).fillna(0)
 
-    # Filter out excluded class and NaN columns
-    pivoted_normalized = pivoted_normalized.loc[pivoted_normalized.index != exclude_class]
+    # Filter out NaN columns (regions)
     pivoted_normalized = pivoted_normalized.drop(columns=[col for col in pivoted_normalized.columns if pd.isna(col)], errors='ignore')
 
     # Prepare region colors
@@ -2115,6 +2128,7 @@ def region_proportion_class(
 
     return pivoted_normalized
 
+
 # Figure 4A-3: Breakdown of nuclei by treatment across classes
 
 import matplotlib.pyplot as plt
@@ -2126,9 +2140,9 @@ def treatment_proportion_class(
     control_treatments,
     class_col='class_nameHC0.99',
     treatment_col='Treatment',
-    deg_classes=None,
     exp_color='green',
-    exclude_class=None  # NEW PARAMETER
+    deg_classes=None,
+    exclude_class=None
 ):
     """
     Plots the proportion of nuclei by class for exp vs control treatments.
@@ -2146,6 +2160,12 @@ def treatment_proportion_class(
     Returns:
     - pivoted_counts: DataFrame with normalized class proportions
     """
+
+    # Normalize exclude_class to a list
+    if isinstance(exclude_class, (str, int)):
+        exclude_class = [exclude_class]
+    elif exclude_class is None:
+        exclude_class = []
 
     adata.obs['Treatment_collapsed'] = adata.obs[treatment_col].replace(
         {t: 'Control' for t in control_treatments}
@@ -2173,9 +2193,7 @@ def treatment_proportion_class(
     pivoted[['Exp_Proportion', 'Control_Proportion']] = pivoted[['Exp_Proportion', 'Control_Proportion']].fillna(0)
 
     # Handle class exclusion
-    if exclude_class is not None:
-        if isinstance(exclude_class, str):
-            exclude_class = [exclude_class]
+    if exclude_class:
         pivoted = pivoted[~pivoted.index.isin(exclude_class)]
 
     # Restrict and order by deg_classes if provided
@@ -2196,6 +2214,7 @@ def treatment_proportion_class(
     plt.show()
 
     return pivoted
+
 
 
 # FIGURE 4B: DEG SUMMARY BY TREATMENT ACROSS NEUROTRANSMITTERS
