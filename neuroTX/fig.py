@@ -2542,37 +2542,40 @@ def treatment_proportion_neurotransmitter(
 
 ### ----- FIGURE 5: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ----- ###
 
-# FIGURE 5A: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS CLASSES
-
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 import seaborn as sns
 import pandas as pd
 import numpy as np
 
-def gene_expression_class(adata, gene_names, selected_classes):
+def gene_expression_class(adata, gene_names, excluded_classes=None):
     """
-    Generates violin plots of gene expression for multiple genes across specified class names,
-    with jittered data points overlaid, sharing the x-axis but having separate y-axes.
-    The width of the violins is proportional to the number of observations.
+    Generates violin plots of gene expression for multiple genes across class names,
+    excluding specified classes and ordering by descending number of observations.
+    Returns a transposed, ordered DataFrame of mean nonzero expression values per gene-class pair.
 
     Parameters:
     - adata: AnnData object
     - gene_names: list of gene names to plot
-    - selected_classes: list of class names to include in the plot
+    - excluded_classes: list or str of class names to exclude from the plot
+
+    Returns:
+    - mean_expression_table: DataFrame with genes as rows and class names as columns,
+                             sorted by class frequency in the plot
     """
     fig, axes = plt.subplots(len(gene_names), 1, figsize=(24, 2 * len(gene_names)), sharex=True)
-    
+
     if not isinstance(gene_names, list):
         raise ValueError("gene_names must be a list of gene names.")
-    
+
     if 'class_color' not in adata.obs.columns:
         raise ValueError("adata.obs must contain a 'class_color' column.")
-    
-    # Build class-to-color mapping
-    class_color_df = adata.obs[['class_name', 'class_color']].drop_duplicates()
-    class_to_color = dict(zip(class_color_df['class_name'], class_color_df['class_color']))
-    palette = {cls: class_to_color.get(cls, '#333333') for cls in selected_classes}
+
+    if isinstance(excluded_classes, str):
+        excluded_classes = [excluded_classes]
+
+    all_expression_data = []
+    class_order_all = []
 
     for i, gene_name in enumerate(gene_names):
         if gene_name not in adata.var_names:
@@ -2580,42 +2583,67 @@ def gene_expression_class(adata, gene_names, selected_classes):
         
         # Extract gene expression
         gene_expression = adata[:, gene_name].X
-        if isinstance(gene_expression, np.ndarray):
-            gene_expression = gene_expression.flatten()
-        else:
+        if not isinstance(gene_expression, np.ndarray):
             gene_expression = gene_expression.toarray().flatten()
+        else:
+            gene_expression = gene_expression.flatten()
         
-        plot_data1 = pd.DataFrame({
+        plot_data = pd.DataFrame({
             "Gene_Expression": gene_expression,
-            "Class_Name": adata.obs["class_name"].values
+            "Class_Name": adata.obs["class_name"].values,
+            "Class_Color": adata.obs["class_color"].values
         })
 
-        plot_data1 = plot_data1[(plot_data1["Class_Name"].isin(selected_classes)) & (plot_data1["Gene_Expression"] > 0)]
-        
-        class_counts = plot_data1["Class_Name"].value_counts()
-        min_count = class_counts.min() if not class_counts.empty else 1
-        widths = class_counts / min_count  # Unused, could be implemented for violin width scaling
+        # Apply filtering
+        if excluded_classes is not None:
+            plot_data = plot_data[~plot_data["Class_Name"].isin(excluded_classes)]
+
+        # Keep only non-zero expression values
+        plot_data = plot_data[plot_data["Gene_Expression"] > 0]
+        plot_data["Gene_Name"] = gene_name
+        all_expression_data.append(plot_data[["Gene_Name", "Class_Name", "Gene_Expression"]])
+
+        # Save class order from the first gene to use for both plot and return
+        if i == 0:
+            class_order_all = plot_data["Class_Name"].value_counts().index.tolist()
+
+        # Class color palette
+        class_color_df = plot_data[["Class_Name", "Class_Color"]].drop_duplicates()
+        class_to_color = dict(zip(class_color_df['Class_Name'], class_color_df['Class_Color']))
+        palette = {cls: class_to_color.get(cls, '#333333') for cls in class_order_all}
 
         ax = axes[i] if len(gene_names) > 1 else axes
         sns.violinplot(
-            x="Class_Name", y="Gene_Expression", data=plot_data1,
-            order=selected_classes, inner=None, common_norm=True,
+            x="Class_Name", y="Gene_Expression", data=plot_data,
+            order=class_order_all, inner=None, common_norm=True,
             density_norm="width", bw_adjust=1, palette=palette, ax=ax
         )
         sns.stripplot(
-            x="Class_Name", y="Gene_Expression", data=plot_data1,
-            order=selected_classes, color="black", size=0,
+            x="Class_Name", y="Gene_Expression", data=plot_data,
+            order=class_order_all, color="black", size=0,
             jitter=True, alpha=0.6, ax=ax
         )
 
         ax.set_ylabel(f"{gene_name}")
         ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
-        ax.set_ylim(0, 1)
+        ax.set_ylim(0, 3)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=2))
-    
+
     plt.xticks(rotation=45, ha='right')
     plt.savefig("manuscript_5a.svg", format="svg")
     plt.show()
+
+    # Combine and pivot
+    combined_df = pd.concat(all_expression_data, ignore_index=True)
+    pivoted = combined_df.groupby(["Class_Name", "Gene_Name"])["Gene_Expression"].mean().unstack()
+    
+    # Reorder class columns to match plot and transpose
+    pivoted = pivoted.loc[class_order_all]  # class_order_all from first gene
+    return pivoted.transpose()
+
+
+
+
 
 # FIGURE 5B: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS MAJOR BRAIN REGIONS
 
@@ -2688,7 +2716,7 @@ def gene_expression_region(adata, gene_names, selected_regions):
         
         ax.set_ylabel(f"{gene_name}")
         ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
-        ax.set_ylim(0, 1)
+        ax.set_ylim(0, 3)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=2))
     
     plt.xticks(rotation=45, ha='right')
@@ -2716,7 +2744,7 @@ def gene_expression_neurotransmitter(adata, gene_names, selected_neurotransmitte
     - selected_neurotransmitters (list): List of neurotransmitter names to include in the plot.
     """
     
-    fig, axes = plt.subplots(len(gene_names), 1, figsize=(24, 2 * len(gene_names)), sharex=True)
+    fig, axes = plt.subplots(len(gene_names), 1, figsize=(12, 2 * len(gene_names)), sharex=True)
 
     if not isinstance(gene_names, list):
         raise ValueError("gene_names must be a list of gene names.")
@@ -2770,7 +2798,7 @@ def gene_expression_neurotransmitter(adata, gene_names, selected_neurotransmitte
         
         ax.set_ylabel(f"{gene_name}")
         ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
-        ax.set_ylim(0, 1)
+        ax.set_ylim(0, 3)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=2))
     
     plt.xticks(rotation=45, ha='right')
@@ -2780,88 +2808,137 @@ def gene_expression_neurotransmitter(adata, gene_names, selected_neurotransmitte
 
 # FIGURE 5D: ADRENERGIC RECEPTOR SUBTYPE EXPRESSION ACROSS TREATMENTS
 
-def gene_expression_treatment(adata, gene_names, selected_treatments):
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import seaborn as sns
+import pandas as pd
+import numpy as np
+from scipy.stats import mannwhitneyu
+import itertools
+
+def gene_expression_treatment(
+    adata,
+    gene_names,
+    inhib_treatment,
+    stim_treatment,
+    control_treatments
+):
     """
-    Generates violin plots of gene expression for multiple genes across specified treatment groups,
-    with jittered data points overlaid. The violins share the x-axis but have separate y-axes.
-    Violin colors are mapped to treatment-specific colors from adata.obs['Treatment_color'].
-    
+    Generates violin plots of gene expression for multiple genes across treatment groups:
+    Control, Inhibition, and Stimulation. Performs pairwise statistical comparisons and
+    plots significance stars. Y-axes are standardized across genes. Also returns a table
+    of the number of nonzero observations per gene-treatment group.
+
     Parameters:
-    - adata (AnnData): The single-cell RNA-seq data.
-    - gene_names (list): List of genes to plot.
-    - selected_treatments (list): List of treatment labels to include in the plot.
+    - adata: AnnData object
+    - gene_names: list of gene names to plot
+    - inhib_treatment: str or list of inhibition treatment(s)
+    - stim_treatment: str or list of stimulation treatment(s)
+    - control_treatments: str or list of control treatment(s)
+
+    Returns:
+    - count_table: DataFrame with gene names as rows and treatment groups as columns
     """
-    
-    # Treatment color map
-    treatment_color = {
-    'RL-LC-Gi-DREADD+CNO': 'indianred',
-    'RL-LC-Gi-DREADD+Saline': 'gray',
-    'RL-LC-Gq-DREADD+CNO': 'green',
-    'RL-LC-Gq-DREADD+Saline': 'gray',
-    'RL-LC-PBS+Saline': 'gray'
+    if isinstance(inhib_treatment, str):
+        inhib_treatment = [inhib_treatment]
+    if isinstance(stim_treatment, str):
+        stim_treatment = [stim_treatment]
+    if isinstance(control_treatments, str):
+        control_treatments = [control_treatments]
+
+    treatment_groups = {
+        'Inhibition': inhib_treatment,
+        'Stimulation': stim_treatment,
+        'Control': control_treatments
     }
 
-    # Assign treatment colors to obs
-    adata.obs['Treatment_color'] = adata.obs['Treatment'].map(treatment_color)
+    treatment_color = {
+        'Inhibition': 'indianred',
+        'Stimulation': 'green',
+        'Control': 'gray'
+    }
 
-    fig, axes = plt.subplots(len(gene_names), 1, figsize=(24, 2 * len(gene_names)), sharex=True)
+    # Assign treatment group labels
+    adata.obs['Treatment_Group'] = 'Other'
+    for group, treatments in treatment_groups.items():
+        adata.obs.loc[adata.obs['Treatment'].isin(treatments), 'Treatment_Group'] = group
 
-    if not isinstance(gene_names, list):
-        raise ValueError("gene_names must be a list of gene names.")
-    
-    if 'Treatment' not in adata.obs.columns or 'Treatment_color' not in adata.obs.columns:
-        raise ValueError("adata.obs must contain 'Treatment' and 'Treatment_color' columns.")
-    
-    treatment_color_df = adata.obs[['Treatment', 'Treatment_color']].drop_duplicates()
-    treatment_to_color = dict(zip(treatment_color_df['Treatment'], treatment_color_df['Treatment_color']))
-    
-    palette = {tx: treatment_to_color.get(tx, '#333333') for tx in selected_treatments}
-    
-    for i, gene_name in enumerate(gene_names):
-        if gene_name not in adata.var_names:
-            raise ValueError(f"Gene '{gene_name}' not found in the dataset.")
-        
+    # Prepare data and determine shared y-axis limit
+    group_order = ['Control', 'Inhibition', 'Stimulation']
+    all_expression = []
+
+    for gene_name in gene_names:
         gene_expression = adata[:, gene_name].X
-        if isinstance(gene_expression, np.ndarray):
-            gene_expression = gene_expression.flatten()
-        else:
-            gene_expression = gene_expression.toarray().flatten()
-        
-        plot_data = pd.DataFrame({
+        gene_expression = gene_expression.toarray().flatten() if not isinstance(gene_expression, np.ndarray) else gene_expression.flatten()
+        df = pd.DataFrame({
             "Gene_Expression": gene_expression,
-            "Treatment": adata.obs["Treatment"].values
+            "Treatment_Group": adata.obs["Treatment_Group"].values
         })
-        
-        plot_data = plot_data[
-            (plot_data["Treatment"].isin(selected_treatments)) & 
-            (plot_data["Gene_Expression"] > 0)
-        ]
-        
-        treatment_counts = plot_data["Treatment"].value_counts()
-        min_count = treatment_counts.min() if not treatment_counts.empty else 1
-        widths = treatment_counts / min_count  # Currently unused
+        df = df[(df["Treatment_Group"].isin(group_order)) & (df["Gene_Expression"] > 0)]
+        df["Gene_Name"] = gene_name
+        all_expression.append(df)
 
+    plot_data_all = pd.concat(all_expression, ignore_index=True)
+    y_max = plot_data_all["Gene_Expression"].max()
+
+    comparisons = list(itertools.combinations(group_order, 2))
+    spacing_per_bar = 0.35
+    ylim_buffer = spacing_per_bar * len(comparisons) + 0.3
+    shared_ylim = y_max + ylim_buffer
+
+    # Plot
+    fig, axes = plt.subplots(len(gene_names), 1, figsize=(6, 3.5 * len(gene_names)), sharex=True)
+
+    for i, gene_name in enumerate(gene_names):
         ax = axes[i] if len(gene_names) > 1 else axes
+        plot_data = plot_data_all[plot_data_all["Gene_Name"] == gene_name]
+
         sns.violinplot(
-            x="Treatment", y="Gene_Expression", data=plot_data,
-            order=selected_treatments, inner=None, common_norm=True,
-            density_norm="width", bw_adjust=1, palette=palette, ax=ax
+            x="Treatment_Group", y="Gene_Expression", data=plot_data,
+            order=group_order, inner=None, common_norm=True,
+            density_norm="width", bw_adjust=1,
+            palette=treatment_color, ax=ax
         )
         sns.stripplot(
-            x="Treatment", y="Gene_Expression", data=plot_data,
-            order=selected_treatments, color="black", size=0,
+            x="Treatment_Group", y="Gene_Expression", data=plot_data,
+            order=group_order, color="black", size=0,
             jitter=True, alpha=0.6, ax=ax
         )
-        
+
+        # Pairwise stats and significance bars
+        for j, (g1, g2) in enumerate(comparisons):
+            vals1 = plot_data[plot_data["Treatment_Group"] == g1]["Gene_Expression"]
+            vals2 = plot_data[plot_data["Treatment_Group"] == g2]["Gene_Expression"]
+            if len(vals1) > 0 and len(vals2) > 0:
+                stat, p = mannwhitneyu(vals1, vals2, alternative='two-sided')
+                height = y_max + (j + 1) * spacing_per_bar
+                x1, x2 = group_order.index(g1), group_order.index(g2)
+                ax.plot([x1, x1, x2, x2], [height - 0.05, height, height, height - 0.05], color='black')
+                if p < 0.001:
+                    star = '***'
+                elif p < 0.01:
+                    star = '**'
+                elif p < 0.05:
+                    star = '*'
+                else:
+                    star = 'ns'
+                ax.text((x1 + x2) / 2, height + 0.05, star, ha='center', va='bottom', fontsize=10)
+
         ax.set_ylabel(f"{gene_name}")
-        ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
-        ax.set_ylim(0, 1)
+        ax.set_ylim(0, shared_ylim)
         ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=2))
-    
+
     plt.xticks(rotation=45, ha='right')
     plt.tight_layout()
     plt.savefig("manuscript_5d.svg", format="svg")
     plt.show()
+
+    # Generate count pivot table
+    count_table = plot_data_all.groupby(["Gene_Name", "Treatment_Group"]).size().unstack().fillna(0).astype(int)
+    count_table = count_table[group_order]  # enforce column order
+    return count_table
+
+
 
 # FIGURE 6: GENE ONTOLOGY & GENE SETS
 
