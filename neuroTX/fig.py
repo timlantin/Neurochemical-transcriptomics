@@ -3100,6 +3100,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.stats import zscore
 from goatools.obo_parser import GODag
+from functools import lru_cache
 
 def go_class(
     adata,
@@ -3109,8 +3110,36 @@ def go_class(
     n_terms,
     gmt_path,
     obo_path,
-    bubble_scalar=5
+    bubble_scalar=5,
+    class_col="class_name"  # New parameter for class column
 ):
+    @lru_cache(maxsize=1000)
+    def fetch_go_description(go_id):
+        if not go_id.startswith("GO:"):
+            return go_id
+        try:
+            q = requests.get(f"https://www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{go_id}", timeout=2)
+            if q.ok:
+                return q.json()["results"][0]["name"]
+        except Exception:
+            pass
+        try:
+            ols_id = go_id.replace(":", "_")
+            o = requests.get(f"https://www.ebi.ac.uk/ols/api/ontologies/go/terms/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252F{ols_id}", timeout=2)
+            if o.ok:
+                parsed = o.json()
+                return parsed.get("label", parsed.get("short_form", go_id))
+        except Exception:
+            pass
+        try:
+            go_num = go_id.split(":")[1]
+            r = requests.get(f"https://api.geneontology.org/api/ontology/term/GO%3A{go_num}", timeout=2)
+            if r.ok:
+                return r.json().get("label", go_id)
+        except Exception:
+            pass
+        return go_id
+
     def normalize_msigdb_id(gene_set_id, obodag):
         if gene_set_id.startswith("GOBP_"):
             name = gene_set_id[5:].lower().replace("_", "_")
@@ -3137,48 +3166,31 @@ def go_class(
                     gmt_dict[mapped_id] = genes
         return gmt_dict
 
-    def get_go_description(go_id):
-        if go_id.startswith("GO:"):
-            try:
-                q = requests.get(f"https://www.ebi.ac.uk/QuickGO/services/ontology/go/terms/{go_id}", timeout=2)
-                if q.ok:
-                    return q.json()["results"][0]["name"]
-            except:
-                pass
-            try:
-                ols_id = go_id.replace(":", "_")
-                o = requests.get(f"https://www.ebi.ac.uk/ols/api/ontologies/go/terms/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252F{ols_id}", timeout=2)
-                if o.ok:
-                    return o.json().get("label", "N/A")
-            except:
-                pass
-        elif go_id.startswith(("GOBP_", "GOMF_", "GOCC_")):
-            return go_id.split("_", 1)[-1].replace("_", " ").title()
-        else:
-            return "N/A"
-
-    # === Load GO DAG and Gene Sets ===
     obodag = GODag(obo_path)
     go_to_genes = load_gmt(gmt_path, adata.var_names, obodag)
     if len(go_to_genes) == 0:
         raise ValueError("No gene sets in GMT matched any genes in your dataset.")
 
-    # === Preprocess AnnData ===
-    adata.obs['class_name'] = adata.obs['class_name'].astype(str)
+    adata.obs[class_col] = adata.obs[class_col].astype(str)
     adata.obs['Treatment'] = adata.obs['Treatment'].astype(str)
 
-    exp_cells = (adata.obs['Treatment'] == exp_treatment) & (adata.obs['class_name'] == class_name)
-    ctrl_cells = adata.obs['Treatment'].isin(control_treatments) & (adata.obs['class_name'] == class_name)
+    exp_cells = (adata.obs['Treatment'] == exp_treatment) & (adata.obs[class_col] == class_name)
+    ctrl_cells = adata.obs['Treatment'].isin(control_treatments) & (adata.obs[class_col] == class_name)
 
-    if exp_cells.sum() == 0 or ctrl_cells.sum() == 0:
+    n_exp = exp_cells.sum()
+    n_ctrl = ctrl_cells.sum()
+
+    if n_exp == 0 or n_ctrl == 0:
         raise ValueError(f"Not enough cells for class '{class_name}' in specified treatment groups.")
+
+    print(f"🔬 Experimental nuclei (Treatment: {exp_treatment}, Class: {class_name}): {n_exp}")
+    print(f"🔬 Control nuclei (Treatments: {control_treatments}, Class: {class_name}): {n_ctrl}")
 
     mean_exp = np.asarray(adata[exp_cells].X.mean(axis=0)).flatten()
     mean_ctrl = np.asarray(adata[ctrl_cells].X.mean(axis=0)).flatten()
     gene_index = [g.upper() for g in adata.var_names]
     expr_diff = pd.Series(mean_exp - mean_ctrl, index=gene_index)
 
-    # === Score GO terms ===
     go_scores = {}
     term_sizes = {}
     for go_term, genes in go_to_genes.items():
@@ -3201,20 +3213,20 @@ def go_class(
         'Term Size': sizes
     })
 
-    # === GO Descriptions ===
     print("\n🧬 GO Term Descriptions:")
-    df["Description"] = [get_go_description(go) for go in df["GO Term"]]
+    df["Description"] = [
+        fetch_go_description(go).replace("_", " ").upper()
+        for go in df["GO Term"]
+    ]
     for idx, row in df.iterrows():
         print(f"{row['GO Term']}\t(Z={row['Z Score']:.2f}):\t{row['Description']}")
 
-    # === Plotting ===
     fig, ax = plt.subplots(figsize=(24, 12))
-
     bubble_sizes = (df['Term Size'] ** 2) * bubble_scalar
 
     scatter = ax.scatter(
         x=df['Z Score'],
-        y=df['GO Term'],
+        y=df['Description'],
         s=bubble_sizes,
         c=df['Z Score'],
         cmap='RdBu_r',
@@ -3225,12 +3237,10 @@ def go_class(
         linewidths=0.5
     )
 
-    # Z Score colorbar (fixed range)
     cbar = fig.colorbar(scatter, ax=ax)
     cbar.set_label('Z Score')
     cbar.set_ticks(np.linspace(-20, 20, 5))
 
-    # Bubble size legend (only for 5 and 10 genes)
     legend_gene_counts = [5, 10]
     bubble_legend_sizes = [(s**2) * bubble_scalar for s in legend_gene_counts]
     bubble_labels = [f'{s} genes' for s in legend_gene_counts]
@@ -3249,7 +3259,6 @@ def go_class(
     )
     ax.add_artist(legend2)
 
-    # Final plot tweaks
     ax.set_title(f"Top ±{n_terms} GO Terms for Class: {class_name} (EXP - CTRL)")
     ax.set_xlabel("Z Score (mean EXP - mean CTRL)")
     ax.set_ylabel("GO Term")
@@ -3259,6 +3268,13 @@ def go_class(
     fig.subplots_adjust(right=0.85)
     plt.savefig("manuscript_6b.svg", format="svg")
     plt.show()
+
+    # Final: only return the counts (no dataframe)
+    return n_exp, n_ctrl
+
+
+
+
 
 # ----- FIGURE 7: ADRENERGIC RECEPTOR SUBTYPE DIFFERENTIAL EXPRESSION ----- #
 
