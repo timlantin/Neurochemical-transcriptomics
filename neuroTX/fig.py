@@ -3645,28 +3645,40 @@ def combined_gene_expression_plots(
             else:
                 print(f"{ctype}: Insufficient data")
 
-        # PLOTTING
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 0.4 * max(len(selected_classes), len(selected_regions)) + 3))
+        # PLOTTING (transposed)
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(0.8 * max(len(selected_classes), len(selected_regions)) + 6, 6))
 
-        sns.heatmap(region_summary, annot=region_annot, fmt="", cmap="viridis", linewidths=0.5,
+        # Plot region heatmap
+        sns.heatmap(region_summary.T, annot=region_annot.T, fmt="", cmap="viridis", linewidths=0.5,
                     cbar_kws={'label': 'Mean Expression'}, ax=ax1)
-        ax1.set_title(f"{gene_name} by Region", fontsize=10)
-        ax1.set_xlabel("Treatment", fontsize=8)
-        ax1.set_ylabel("Region", fontsize=8)
-        ax1.set_xticklabels(ax1.get_xticklabels(), fontsize=8)
-        ax1.set_yticklabels(ax1.get_yticklabels(), fontsize=8, rotation=0)
+        ax1.set_title(f"{gene_name} by Region", fontsize=18)
+        ax1.set_ylabel("Treatment", fontsize=18)
+        ax1.set_xlabel("Region", fontsize=18)
+        ax1.set_yticklabels(ax1.get_yticklabels(), fontsize=18, rotation=0)
 
-        sns.heatmap(class_summary, annot=class_annot, fmt="", cmap="viridis", linewidths=0.5,
+        # Force all x-ticks to show
+        region_labels = region_summary.T.columns
+        ax1.set_xticks(np.arange(len(region_labels)) + 0.5)
+        ax1.set_xticklabels(region_labels, fontsize=18, rotation=45, ha='right')
+
+        # Plot class heatmap
+        sns.heatmap(class_summary.T, annot=class_annot.T, fmt="", cmap="viridis", linewidths=0.5,
                     cbar_kws={'label': 'Mean Expression'}, ax=ax2)
-        ax2.set_title(f"{gene_name} by Cell Type", fontsize=10)
-        ax2.set_xlabel("Treatment", fontsize=8)
-        ax2.set_ylabel("Cell Type", fontsize=8)
-        ax2.set_xticklabels(ax2.get_xticklabels(), fontsize=8)
-        ax2.set_yticklabels(ax2.get_yticklabels(), fontsize=8, rotation=0)
+        ax2.set_title(f"{gene_name} by Cell Type", fontsize=18)
+        ax2.set_ylabel("Treatment", fontsize=18)
+        ax2.set_xlabel("Cell Type", fontsize=18)
+        ax2.set_yticklabels(ax2.get_yticklabels(), fontsize=18, rotation=0)
+
+        # Force all x-ticks to show
+        class_labels = class_summary.T.columns
+        ax2.set_xticks(np.arange(len(class_labels)) + 0.5)
+        ax2.set_xticklabels(class_labels, fontsize=18, rotation=45, ha='right')
 
         plt.tight_layout()
-        plt.savefig(f"combined_heatmap_{gene_name}.svg", format="svg")
+        plt.savefig(f"combined_heatmap_{gene_name}_transposed.svg", format="svg")
         plt.show()
+
+
 
 # FIGURE 7E: TABULATED DIFFERENTIAL GENE EXPRESSION BY ADRENERGIC RECEPTOR SUBTYPE EXPRESSION STATUS
 
