@@ -132,7 +132,7 @@ def class_composition(
         ax.scatter(x_values, [class_name] * len(x_values), color='black', s=20, alpha=0.7, zorder=3)  # larger dots
 
     ax.set_xscale("log")
-    ax.set_xlabel('Nuclei Count')
+    ax.set_xlabel('log(Cell Count)')
     #ax.set_ylabel('Class')
     #ax.set_title('Nuclei Count by Class')
     ax.invert_yaxis()
@@ -143,6 +143,7 @@ def class_composition(
     #ax.spines['left'].set_visible(False)
 
     plt.tight_layout()
+    plt.xlim([1, 10000])
     plt.savefig("manuscript_1e.svg", format='svg', bbox_inches="tight")
     plt.show()
 
@@ -338,7 +339,7 @@ def region_composition(
                 ax.scatter(x_values, [class_name] * len(x_values), color='black', s=20, alpha=0.7, zorder=3)  # larger dots
 
         ax.set_xscale("log")
-        ax.set_xlabel('Nuclei Count (log scale)')
+        ax.set_xlabel('log(Cell Count)')
         #ax.set_ylabel('Region of Interest')
         #ax.set_title('Composition of Recovered Nuclei by Brain Region (Absolute, Multi+Unique)')
         ax.invert_yaxis()
@@ -403,7 +404,7 @@ def region_composition(
                 ax.scatter(x_values, [class_name] * len(x_values), color='black', s=20, alpha=0.7, zorder=3)
 
         ax.set_xscale("log")
-        ax.set_xlabel('Nuclei Count (log scale)')
+        ax.set_xlabel('log(Cell Count)')
         #ax.set_ylabel('Region of Interest')
         #ax.set_title('Composition of Recovered Nuclei by Brain Region (Absolute, Unique)')
         ax.invert_yaxis()
@@ -413,6 +414,7 @@ def region_composition(
         ax.spines['right'].set_visible(False)
 
         plt.tight_layout()
+        plt.xlim([1,10000])
         plt.tick_params(axis='y', labelleft=True)
         plt.savefig("manuscript_1f.svg")
         plt.show()
@@ -808,20 +810,26 @@ def neurotransmitter_composition(
         avg_class_counts.values,
         xerr=std_class_counts,
         color=class_colors.values,
-        capsize=5
+        capsize=5,
+        error_kw={'linewidth': 1}
     )
 
     for nt in avg_class_counts.index:
         x_values = sample_class_counts[nt]
         ax.scatter(x_values, [nt] * len(x_values), color='black', s=5, alpha=0.7, zorder=3)
 
-    ax.set_xlabel('Nuclei Count (log scale)')
-    ax.set_ylabel('Neurotransmitter')
-    ax.set_title('Composition of Recovered Nuclei by Neurotransmitter (Absolute)')
+    ax.set_xlabel('log(Cell Count)')
+    #ax.set_ylabel('Neurotransmitter')
+    #ax.set_title('Composition of Recovered Nuclei by Neurotransmitter (Absolute)')
     ax.set_xscale("log")
     ax.invert_yaxis()
 
+    # Remove top and right borders
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+
     plt.tight_layout()
+    plt.xlim([1,10000])
     plt.tick_params(axis='y', labelleft=True)
     plt.savefig("manuscript_1g.svg", format="svg", bbox_inches="tight")
     plt.show()
@@ -923,62 +931,84 @@ def neurotransmitter_composition_percentage(
 
 import matplotlib.pyplot as plt
 import seaborn as sns
+import pandas as pd
 
 def umi_feature_sample(adata, umi_min=1000, umi_max=30000):
     """
     Plots violin plots for total_UMIs and nFeature_RNA by Sample_ID,
-    filtered by UMI thresholds.
-    
+    filtered by UMI thresholds, with cleaned and numerically sorted x-axis labels.
+
     Parameters:
     - adata: AnnData object
     - umi_min: minimum total_UMIs for filtering
     - umi_max: maximum total_UMIs for filtering
     """
 
-    # Filter the data
-    filtered_adata = adata[(adata.obs['total_UMIs'] >= umi_min) & (adata.obs['total_UMIs'] <= umi_max)]
+    # Filter and copy data
+    filtered_adata = adata[(adata.obs['total_UMIs'] >= umi_min) & (adata.obs['total_UMIs'] <= umi_max)].copy()
 
-    # Plot total_UMIs
-    plt.figure(figsize=(12, 6))
+    # Clean Sample_ID labels: remove '.0' and convert to string
+    filtered_adata.obs['Sample_ID'] = filtered_adata.obs['Sample_ID'].astype(str).str.replace(r'\.0$', '', regex=True)
+
+    # Sort Sample_IDs numerically
+    sample_order = sorted(filtered_adata.obs['Sample_ID'].unique(), key=lambda x: float(x))
+
+    # === Plot total_UMIs ===
+    fig, ax = plt.subplots(figsize=(12, 6))
     sns.violinplot(
         x='Sample_ID', y='total_UMIs',
         data=filtered_adata.obs,
-        hue=None, inner=None, dodge=False,
-        bw=0.1, width=0.5, palette='Spectral'
+        order=sample_order,
+        inner=None, dodge=False,
+        bw=0.1, width=0.5, palette='Spectral', ax=ax
     )
     sns.stripplot(
         x='Sample_ID', y='total_UMIs',
         data=filtered_adata.obs,
-        color='black', dodge=True,
-        jitter=0.4, size=0, alpha=0.6
+        order=sample_order,
+        color='black', jitter=0.4, size=0, alpha=0.6, ax=ax
     )
-    plt.xticks(rotation=45, ha='right')
-    plt.yscale("log")
-    plt.ylim(100, 35000)
+    ax.set_yscale("log")
+    ax.set_ylim(100, 100000)
+    #ax.set_title("Total UMIs per Sample")
+    ax.set_ylabel("UMIs")
+    ax.set_xlabel("")
+    ax.tick_params(axis='x', rotation=45)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
     plt.tight_layout()
     plt.savefig("manuscript_2a-umi.svg", format="svg")
     plt.show()
 
-    # Plot nFeature_RNA
-    plt.figure(figsize=(12, 6))
+    # === Plot nFeature_RNA ===
+    fig, ax = plt.subplots(figsize=(12, 6))
     sns.violinplot(
         x='Sample_ID', y='nFeature_RNA',
         data=filtered_adata.obs,
-        hue=None, inner=None, dodge=False,
-        palette='Spectral', bw=0.1
+        order=sample_order,
+        inner=None, dodge=False,
+        bw=0.1, width=0.5, palette='Spectral', ax=ax
     )
     sns.stripplot(
         x='Sample_ID', y='nFeature_RNA',
         data=filtered_adata.obs,
-        color='black', dodge=True,
-        jitter=0.4, size=0, alpha=0.6
+        order=sample_order,
+        color='black', jitter=0.4, size=0, alpha=0.6, ax=ax
     )
-    plt.xticks(rotation=45, ha='right')
-    plt.yscale("log")
-    plt.ylim(100, 10000)
+    ax.set_yscale("log")
+    ax.set_ylim(100, 100000)
+    #ax.set_title("Number of Genes Detected per Sample")
+    ax.set_ylabel("Genes")
+    ax.set_xlabel("")
+    ax.tick_params(axis='x', rotation=45)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
     plt.tight_layout()
     plt.savefig("manuscript_2a-feature.svg", format="svg")
     plt.show()
+
+
+
 
 # Figure 2B: UMIS AND FEATURES ACROSS TREATMENTS
 
@@ -992,26 +1022,25 @@ def umi_feature_treatment(
     controls,
     umi_min=1000,
     umi_max=20000,
+    custom_labels=None 
 ):
     """
     Plots violin plots for total_UMIs and nFeature_RNA by treatment category,
     combining specified controls into one group.
-
-    Parameters:
-    - adata: AnnData object
-    - umi_min: minimum total_UMIs for filtering
-    - umi_max: maximum total_UMIs for filtering
-    - stim_treat: string for the stimulation treatment (e.g., Gq+CNO)
-    - inhib_treat: string for the inhibition treatment (e.g., Gi+CNO)
-    - controls: list of control treatment strings to be merged into one group
     """
 
     # Treatment color map
     treatment_colors = {
-        inhib_treat: 'indianred',
-        stim_treat: 'green',
-        'Combined Saline Control': 'gray'
+        inhib_treat: '#39B54ABD',
+        stim_treat: '#00AFEEF4',
+        'Combined Saline Control': '#9394989E'
     }
+
+    custom_labels = [
+    'Tonic LC hyperactivation', 
+    'Tonic LC hypoactivation', 
+    'Control group'
+]
 
     # Filter and copy the data
     filtered_adata = adata[
@@ -1031,49 +1060,82 @@ def umi_feature_treatment(
             return 'Other'
 
     filtered_adata.obs['Treatment_combined'] = filtered_adata.obs['Treatment'].apply(label_treatment)
-
-    # Filter out any "Other" treatments not relevant to plot
     filtered_adata = filtered_adata[filtered_adata.obs['Treatment_combined'] != 'Other']
 
+    order = [stim_treat, inhib_treat, 'Combined Saline Control']
+
     # === Plot total_UMIs ===
-    plt.figure(figsize=(12, 12))
+    fig, ax = plt.subplots(figsize=(3, 4.5))
     sns.violinplot(
         x='Treatment_combined', y='total_UMIs',
         data=filtered_adata.obs,
-        hue='Treatment_combined', inner=None, dodge=False,
-        palette=treatment_colors, bw=0.1, width=0.5
+        order=order,
+        inner=None, dodge=False,
+        palette=treatment_colors, bw=0.1, width=0.5, ax=ax
     )
     sns.stripplot(
         x='Treatment_combined', y='total_UMIs',
         data=filtered_adata.obs,
-        color='black', dodge=True, jitter=0.4, size=0, alpha=0.6
+        order=order,
+        color='black', jitter=0.4, size=0, alpha=0.6, ax=ax
     )
-    plt.xticks(rotation=45, ha='right')
-    plt.yscale("log")
-    plt.ylim(100, 35000)
+    ax.set_yscale("log")
+    ax.set_ylim(100, 100000)
+    ax.set_ylabel("")
+    ax.set_xlabel("")
+    ax.tick_params(axis='x', bottom=False, labelbottom=False)
+
+    # Set manual tick labels if provided
+    if custom_labels:
+        ax.set_xticklabels(custom_labels, rotation=45, ha='right')
+    else:
+        for label in ax.get_xticklabels():
+            label.set_rotation(45)
+            label.set_ha('right')
+
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['bottom'].set_visible(False)
     plt.tight_layout()
     plt.savefig("manuscript_2b-umi.svg", format="svg")
     plt.show()
 
     # === Plot nFeature_RNA ===
-    plt.figure(figsize=(12, 12))
+    fig, ax = plt.subplots(figsize=(3, 4.5))
     sns.violinplot(
         x='Treatment_combined', y='nFeature_RNA',
         data=filtered_adata.obs,
-        hue='Treatment_combined', inner=None, dodge=False,
-        palette=treatment_colors, bw=0.1
+        order=order,
+        inner=None, dodge=False,
+        palette=treatment_colors, bw=0.1, width=0.5, ax=ax
     )
     sns.stripplot(
         x='Treatment_combined', y='nFeature_RNA',
         data=filtered_adata.obs,
-        color='black', dodge=True, jitter=0.4, size=0, alpha=0.6
+        order=order,
+        color='black', jitter=0.4, size=0, alpha=0.6, ax=ax
     )
-    plt.xticks(rotation=45, ha='right')
-    plt.yscale("log")
-    plt.ylim(100, 10000)
+    ax.set_yscale("log")
+    ax.set_ylim(100, 10000)
+    ax.set_ylabel("")
+    ax.set_xlabel("")
+    ax.tick_params(axis='x', labelbottom=False)
+
+    if custom_labels:
+        ax.set_xticklabels(custom_labels, rotation=45, ha='right')
+    else:
+        for label in ax.get_xticklabels():
+            label.set_rotation(45)
+            label.set_ha('right')
+
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
     plt.tight_layout()
     plt.savefig("manuscript_2b-feature.svg", format="svg")
     plt.show()
+
+
+
 
 
 # FIGURE 2C: UMIS AND FEATURES ACROSS CLASSES
@@ -1159,48 +1221,64 @@ def umi_feature_class(
     class_colors['All Glia'] = 'black'
 
     # === Plot total_UMIs ===
-    plt.figure(figsize=(16, 3))
+    fig, ax = plt.subplots(figsize=(20, 4))
     sns.violinplot(
         x=class_col, y='total_UMIs',
         data=combined_df,
         order=class_list,
         inner=None, dodge=False,
-        bw=0.1, width=0.5, palette=class_colors
+        bw=0.1, width=0.5, palette=class_colors, ax=ax
     )
     sns.stripplot(
         x=class_col, y='total_UMIs',
         data=combined_df,
         order=class_list,
-        color='black', jitter=0.4, size=0, alpha=0.6
+        color='black', jitter=0.4, size=0, alpha=0.6, ax=ax
     )
-    plt.xticks(rotation=45, ha='right')
-    plt.yscale("log")
-    plt.ylim(100, 35000)
+    ax.set_yscale("log")
+    ax.set_ylim(100, 100000)
+    ax.set_ylabel("")
+    ax.set_xlabel("")
+    for label in ax.get_xticklabels():
+        label.set_rotation(45)
+        label.set_ha('right')
+    ax.tick_params(axis='x', bottom=False, labelbottom=False)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['bottom'].set_visible(False)
     plt.tight_layout()
     plt.savefig("manuscript_2c-umi.svg", format="svg")
     plt.show()
 
     # === Plot nFeature_RNA ===
-    plt.figure(figsize=(16, 3))
+    fig, ax = plt.subplots(figsize=(20, 4))
     sns.violinplot(
         x=class_col, y='nFeature_RNA',
         data=combined_df,
         order=class_list,
         inner=None, dodge=False,
-        bw=0.1, width=0.5, palette=class_colors
+        bw=0.1, width=0.5, palette=class_colors, ax=ax
     )
     sns.stripplot(
         x=class_col, y='nFeature_RNA',
         data=combined_df,
         order=class_list,
-        color='black', jitter=0.4, size=0, alpha=0.6
+        color='black', jitter=0.4, size=0, alpha=0.6, ax=ax
     )
-    plt.xticks(rotation=45, ha='right')
-    plt.yscale("log")
-    plt.ylim(100, 10000)
+    ax.set_yscale("log")
+    ax.set_ylim(100, 10000)
+    ax.set_ylabel("")
+    ax.set_xlabel("")
+    #ax.tick_params(axis='x', labelbottom=False)
+    for label in ax.get_xticklabels():
+        label.set_rotation(45)
+        label.set_ha('right')
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
     plt.tight_layout()
     plt.savefig("manuscript_2c-feature.svg", format="svg")
     plt.show()
+
 
 
 # FIGURE 2D: UMIS AND FEATURES ACROSS BRAIN REGIONS
@@ -1222,16 +1300,6 @@ def umi_feature_region(
     """
     Plots violin plots for total_UMIs and nFeature_RNA by region_of_interest_acronym,
     filtered by UMI thresholds and ROI registration category.
-
-    Parameters:
-    - adata: AnnData object
-    - umi_min: minimum total_UMIs for filtering
-    - umi_max: maximum total_UMIs for filtering
-    - exclude_region: list of region acronyms to exclude
-    - registration_category: 'unique' or 'multi' to control ROI inclusion
-    - region_col: column for region acronyms
-    - roi_col: column for registration type
-    - color_col: column for color mapping
     """
 
     if exclude_region is None:
@@ -1259,65 +1327,72 @@ def umi_feature_region(
 
     # Region order and palette
     region_order = obs_df[region_col].unique().tolist()
-    region_colors = (
-        obs_df.groupby(region_col)[color_col]
-        .first()
-    )
+    region_colors = obs_df.groupby(region_col)[color_col].first()
 
-    # Add 'gray' to categories if needed
     if pd.api.types.is_categorical_dtype(region_colors):
         if 'gray' not in region_colors.cat.categories:
             region_colors = region_colors.cat.add_categories(['gray'])
 
-    region_colors = (
-        region_colors.reindex(region_order)
-        .fillna('gray')
-        .to_dict()
-    )
-
+    region_colors = region_colors.reindex(region_order).fillna('gray').to_dict()
     palette = [region_colors.get(region, 'gray') for region in region_order]
 
-    # Plot total_UMIs
-    plt.figure(figsize=(14, 6))
+    # === Plot total_UMIs ===
+    fig, ax = plt.subplots(figsize=(14, 6))
     sns.violinplot(
         x=region_col, y='total_UMIs',
         data=obs_df,
         inner=None, dodge=False, bw=0.1, width=0.5,
-        palette=palette, order=region_order
+        palette=palette, order=region_order, ax=ax
     )
     sns.stripplot(
         x=region_col, y='total_UMIs',
         data=obs_df,
         color='black', dodge=True, jitter=0.4, size=0, alpha=0.6,
-        order=region_order
+        order=region_order, ax=ax
     )
-    plt.xticks(rotation=45, ha='right')
-    plt.yscale("log")
-    plt.ylim(100, 35000)
+    ax.set_yscale("log")
+    ax.set_ylim(100, 100000)
+    ax.set_ylabel("")
+    ax.set_xlabel("")
+    for label in ax.get_xticklabels():
+        label.set_rotation(45)
+        label.set_ha('right')
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['bottom'].set_visible(False)
+    ax.tick_params(axis='x', bottom=False, labelbottom=False)
     plt.tight_layout()
-    plt.savefig("manuscript_2d-umi.svg".format(registration_category), format="svg")
+    plt.savefig("manuscript_2d-umi.svg", format="svg")
     plt.show()
 
-    # Plot nFeature_RNA
-    plt.figure(figsize=(14, 6))
+    # === Plot nFeature_RNA ===
+    fig, ax = plt.subplots(figsize=(14, 6))
     sns.violinplot(
         x=region_col, y='nFeature_RNA',
         data=obs_df,
         inner=None, dodge=False, bw=0.1,
-        palette=palette, order=region_order
+        palette=palette, order=region_order, ax=ax
     )
     sns.stripplot(
         x=region_col, y='nFeature_RNA',
         data=obs_df,
         color='black', dodge=True, jitter=0.4, size=0, alpha=0.6,
-        order=region_order
+        order=region_order, ax=ax
     )
-    plt.xticks(rotation=45, ha='right')
-    plt.yscale("log")
-    plt.ylim(100, 10000)
+    ax.set_yscale("log")
+    ax.set_ylim(100, 10000)
+    ax.set_ylabel("")
+    ax.set_xlabel("")
+    #ax.tick_params(axis='x', labelbottom=False)
+    for label in ax.get_xticklabels():
+        label.set_rotation(45)
+        label.set_ha('right')
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
     plt.tight_layout()
-    plt.savefig("manuscript_2d-feature.svg".format(registration_category), format="svg")
+    plt.savefig("manuscript_2d-feature.svg", format="svg")
     plt.show()
+
 
 
 ### ----- FIGURE 3 (STIMULATION) & FIGURE 4 (INHIBITION): DIFFERENTIAL GENE EXPRESSION ----- ###
