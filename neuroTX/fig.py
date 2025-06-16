@@ -16,7 +16,7 @@ else:
 def load_adata():
     return sc.read_h5ad(data_file)
 
-# LAST UPDATED 5/28/25 Tim Lantin
+# LAST UPDATED 6/16/25 Tim Lantin
 
 # FIGURE 2: CLUSTERING AND COMPOSITION OF RECOVERED NUCLEI
     # FIGURE 2A: CLASS CLUSTERING OF NUCLEI
@@ -1447,8 +1447,8 @@ def gene_expression_class(adata, gene_names, excluded_classes=None):
         #ax.set_ylabel("")
         ax.set_xlabel("")
         ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
-        ax.set_ylim(0, 5)
-        ax.set_yticks([0, 5])  # <-- Only show "0" and "10"
+        ax.set_ylim(0, 10)
+        ax.set_yticks([0, 10])  # <-- Only show "0" and "10"
 
         # Remove top and right spines
         ax.spines['top'].set_visible(False)
@@ -1680,7 +1680,6 @@ def gene_expression_class(adata, gene_names, excluded_classes=None):
 
 # end test
 
-
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
@@ -1711,6 +1710,7 @@ def deg_class_summary(
 
     results = []
     de_tables = {}
+    significant_gene_tables = {}
 
     for subclass in adata.obs[class_col].unique():
         if subclass == confidence_label or subclass in exclude_class:
@@ -1772,6 +1772,7 @@ def deg_class_summary(
             })
 
             de_tables[subclass] = de_results
+            significant_gene_tables[subclass] = significant_genes[['gene', 'logfoldchanges', '-log10(pval)']]
 
         except Exception as e:
             results.append({
@@ -1785,7 +1786,6 @@ def deg_class_summary(
     deg_counts_df = deg_counts_df[deg_counts_df[class_col] != confidence_label]
     deg_counts_df = deg_counts_df.sort_values(class_col)
 
-    # === Improved class color mapping ===
     adata.obs[color_col] = adata.obs[color_col].astype(str)
 
     valid_colors = (
@@ -1860,7 +1860,6 @@ def deg_class_summary(
         ax.set_ylabel("-log10 adj p-value")
         ax.set_ylim(0, 10)
 
-        # Label all significant genes
         top_sig = df[df['significant']].copy()
         texts = []
         points = []
@@ -1904,7 +1903,235 @@ def deg_class_summary(
     plt.savefig("manuscript_5c_6c.svg", format="svg")
     plt.show()
 
-    return deg_counts_df
+    return deg_counts_df, significant_gene_tables
+
+
+# old, without returns
+
+# import matplotlib.pyplot as plt
+# import seaborn as sns
+# import numpy as np
+# import pandas as pd
+# import scanpy as sc
+# from adjustText import adjust_text
+
+# def deg_class_summary(
+#     adata,
+#     exp_treatment,
+#     control_treatments,
+#     class_col='class_nameHC0.99',
+#     treatment_col='Treatment',
+#     color_col='class_color',
+#     logfc_threshold=2,
+#     pval_threshold=0.05,
+#     confidence_label='Unmapped',
+#     logscale=False,
+#     exclude_class=None,
+#     ymax=None,
+#     bar_width=1.0,
+#     height=2.5
+# ):
+#     if isinstance(exclude_class, str):
+#         exclude_class = [exclude_class]
+#     elif exclude_class is None:
+#         exclude_class = []
+
+#     results = []
+#     de_tables = {}
+
+#     for subclass in adata.obs[class_col].unique():
+#         if subclass == confidence_label or subclass in exclude_class:
+#             continue
+
+#         adata_subclass = adata[adata.obs[class_col] == subclass]
+#         adata_subset = adata_subclass[adata_subclass.obs[treatment_col].isin(
+#             [exp_treatment] + control_treatments
+#         )]
+
+#         treatment_counts = adata_subset.obs[treatment_col].value_counts()
+
+#         if treatment_counts.get(exp_treatment, 0) < 2:
+#             results.append({
+#                 class_col: subclass,
+#                 'DEG_count': 0,
+#                 'status': 'Not enough samples in exp group'
+#             })
+#             continue
+
+#         if sum([treatment_counts.get(t, 0) for t in control_treatments]) < 2:
+#             results.append({
+#                 class_col: subclass,
+#                 'DEG_count': 0,
+#                 'status': 'Not enough samples in controls'
+#             })
+#             continue
+
+#         try:
+#             adata_subset.obs['Treatment_collapsed'] = adata_subset.obs[treatment_col].replace(
+#                 {t: 'Control' for t in control_treatments}
+#             ).astype(str)
+
+#             sc.tl.rank_genes_groups(
+#                 adata_subset,
+#                 groupby='Treatment_collapsed',
+#                 groups=[exp_treatment],
+#                 reference='Control',
+#                 method='t-test'
+#             )
+
+#             de_results = pd.DataFrame({
+#                 'gene': adata_subset.uns['rank_genes_groups']['names'][exp_treatment],
+#                 'logfoldchanges': adata_subset.uns['rank_genes_groups']['logfoldchanges'][exp_treatment],
+#                 'pvals_adj': adata_subset.uns['rank_genes_groups']['pvals_adj'][exp_treatment]
+#             })
+
+#             de_results['-log10(pval)'] = -np.log10(de_results['pvals_adj'] + 1e-300)
+#             de_results['significant'] = (
+#                 (abs(de_results['logfoldchanges']) > logfc_threshold) &
+#                 (de_results['pvals_adj'] < pval_threshold)
+#             )
+
+#             significant_genes = de_results[de_results['significant']]
+#             results.append({
+#                 class_col: subclass,
+#                 'DEG_count': len(significant_genes),
+#                 'status': 'Processed successfully'
+#             })
+
+#             de_tables[subclass] = de_results
+
+#         except Exception as e:
+#             results.append({
+#                 class_col: subclass,
+#                 'DEG_count': 0,
+#                 'status': f'Error: {str(e)}'
+#             })
+
+#     # === DEG summary bar plot ===
+#     deg_counts_df = pd.DataFrame(results)
+#     deg_counts_df = deg_counts_df[deg_counts_df[class_col] != confidence_label]
+#     deg_counts_df = deg_counts_df.sort_values(class_col)
+
+#     # === Improved class color mapping ===
+#     adata.obs[color_col] = adata.obs[color_col].astype(str)
+
+#     valid_colors = (
+#         adata.obs[adata.obs[color_col] != 'gray']
+#         .drop_duplicates(subset=class_col)
+#         .set_index(class_col)[color_col]
+#     )
+
+#     fallback_colors = (
+#         adata.obs[[class_col, color_col]]
+#         .drop_duplicates(subset=class_col)
+#         .set_index(class_col)[color_col]
+#     )
+
+#     class_colors = valid_colors.combine_first(fallback_colors)
+
+#     fig, ax = plt.subplots(figsize=(20, 8))
+#     ax.bar(
+#         deg_counts_df[class_col],
+#         deg_counts_df['DEG_count'],
+#         color=deg_counts_df[class_col].map(class_colors),
+#         width=bar_width
+#     )
+
+#     ax.set_xticks(np.arange(len(deg_counts_df[class_col])))
+#     ax.set_xticklabels(deg_counts_df[class_col], rotation=45, ha='right')
+
+#     if logscale:
+#         ax.set_yscale('log')
+#     else:
+#         ax.set_ylim(0, ymax if ymax is not None else 10)
+
+#     ax.tick_params(axis='y', width=4, length=20)
+#     for spine in ['top', 'right']:
+#         ax.spines[spine].set_visible(False)
+#     ax.spines['left'].set_linewidth(5)
+
+#     plt.tight_layout()
+#     plt.savefig("manuscript_5a-1_6a-1.svg", format="svg")
+#     plt.show()
+
+#     # === Volcano plots for top classes ===
+#     top_classes = deg_counts_df[
+#         deg_counts_df['DEG_count'] >= deg_counts_df['DEG_count'].nlargest(3).min()
+#     ][class_col].tolist()
+
+#     n_cols = 3
+#     n_rows = int(np.ceil(len(top_classes) / n_cols))
+#     fig, axes = plt.subplots(n_rows, n_cols, figsize=(6 * n_cols, 5 * n_rows))
+#     axes = axes.flatten()
+
+#     for i, cls in enumerate(top_classes):
+#         df = de_tables[cls].copy()
+#         ax = axes[i]
+
+#         sns.scatterplot(
+#             data=df,
+#             x='logfoldchanges', y='-log10(pval)',
+#             hue='significant',
+#             palette={True: 'red', False: 'gray'},
+#             ax=ax,
+#             s=10,
+#             edgecolor=None,
+#             legend=False
+#         )
+
+#         ax.axvline(x=logfc_threshold, linestyle='--', color='black')
+#         ax.axvline(x=-logfc_threshold, linestyle='--', color='black')
+#         ax.axhline(y=-np.log10(pval_threshold), linestyle='--', color='black')
+#         ax.set_title(cls)
+#         ax.set_xlabel("log2 Fold Change")
+#         ax.set_ylabel("-log10 adj p-value")
+#         ax.set_ylim(0, 10)
+
+#         # Label all significant genes
+#         top_sig = df[df['significant']].copy()
+#         texts = []
+#         points = []
+
+#         for _, row in top_sig.iterrows():
+#             x_val = row['logfoldchanges']
+#             y_val = row['-log10(pval)']
+#             text = ax.text(
+#                 x_val,
+#                 y_val + 0.4,
+#                 row['gene'],
+#                 fontsize=8,
+#                 ha='left',
+#                 va='bottom'
+#             )
+#             texts.append(text)
+#             points.append((x_val, y_val))
+
+#         adjust_text(
+#             texts,
+#             ax=ax,
+#             only_move={'points': 'y', 'texts': 'xy'},
+#             expand_points=(1.2, 1.2),
+#             force_text=0.5,
+#             force_points=0.2
+#         )
+
+#         for text, (x_val, y_val) in zip(texts, points):
+#             ax.annotate(
+#                 '',
+#                 xy=(x_val, y_val),
+#                 xytext=text.get_position(),
+#                 arrowprops=dict(arrowstyle='-', color='black', lw=0.5),
+#                 annotation_clip=False
+#             )
+
+#     for j in range(i + 1, len(axes)):
+#         fig.delaxes(axes[j])
+
+#     plt.tight_layout()
+#     plt.savefig("manuscript_5c_6c.svg", format="svg")
+#     plt.show()
+
+#     return deg_counts_df
 
 
 # import pandas as pd
