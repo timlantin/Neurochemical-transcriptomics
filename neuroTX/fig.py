@@ -1447,8 +1447,8 @@ def gene_expression_class(adata, gene_names, excluded_classes=None):
         #ax.set_ylabel("")
         ax.set_xlabel("")
         ax.tick_params(axis='x', labelbottom=(i == len(gene_names) - 1))
-        ax.set_ylim(0, 10)
-        ax.set_yticks([0, 10])  # <-- Only show "0" and "10"
+        ax.set_ylim(0, 3)
+        ax.set_yticks([0, 3])  # <-- Only show "0" and "10"
 
         # Remove top and right spines
         ax.spines['top'].set_visible(False)
