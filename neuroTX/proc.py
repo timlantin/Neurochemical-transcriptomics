@@ -414,5 +414,64 @@ def assign_glia_neuron(adata, class_col='class_name', new_col='glia-neuron'):
 
     adata.obs[new_col] = adata.obs[class_col].apply(assign_label)
     
+# BATCH CORRECTION VIA HARMONY
+
+import scanpy as sc
+import harmonypy as hm
+import anndata
+
+def batch_correct_harmony(adata1, adata2, output_file=None, return_data=True, n_top_genes=2000):
+    """
+    Perform Harmony batch correction on two AnnData objects.
+
+    Parameters
+    ----------
+    adata1 : AnnData
+        First dataset.
+        adata1 = sc.read_h5ad('dataset1.h5ad')
+    adata2 : AnnData
+        Second dataset.
+        adata2 = sc.read_h5ad('dataset2.h5ad')
+    output_file : str or None
+        If specified, saves the corrected AnnData to this file.
+    return_data : bool
+        Whether to return the corrected AnnData object.
+    n_top_genes : int
+        Number of highly variable genes to keep for PCA.
+
+    Returns
+    -------
+    AnnData (optional)
+        Batch-corrected combined dataset.
+    """
+
+    # Annotate batches
+    adata1.obs['batch'] = 'batch1'
+    adata2.obs['batch'] = 'batch2'
+
+    # Concatenate
+    adata = adata1.concatenate(adata2, batch_key='batch', index_unique=None)
+
+    # Preprocessing
+    sc.pp.normalize_total(adata, target_sum=1e4)
+    sc.pp.log1p(adata)
+    sc.pp.highly_variable_genes(adata, n_top_genes=n_top_genes, subset=True)
+    sc.pp.scale(adata, max_value=10)
+    sc.tl.pca(adata, svd_solver='arpack')
+
+    # Run Harmony
+    ho = hm.run_harmony(adata.obsm['X_pca'], adata.obs, 'batch')
+    adata.obsm['X_pca_harmony'] = ho.Z_corr.T
+
+    # Neighborhood graph and UMAP using corrected PCA
+    sc.pp.neighbors(adata, use_rep='X_pca_harmony')
+    sc.tl.umap(adata)
+
+    # Save if requested
+    if output_file is not None:
+        adata.write(output_file)
+
+    if return_data:
+        return adata
 
 
